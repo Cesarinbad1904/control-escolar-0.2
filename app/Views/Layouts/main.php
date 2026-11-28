@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($titulo ?? 'Control Escolar') ?></title>
 
+<script>
+    // Aplica el tema guardado inmediatamente (cambia 'light' por 'corporate' o 'emerald' si usas otro tema claro)
+    const temaGuardado = localStorage.getItem('tema_sistema') || 'light';
+    document.documentElement.setAttribute('data-theme', temaGuardado);
+</script>
+
     <!-- Enlace al archivo css compilado en public/assets/css/app.css -->
     <link href="<?= base_url('assets/css/app.css') ?>" rel="stylesheet">
 
@@ -54,5 +60,26 @@
     </div>
 
     <?= $this->renderSection('scripts') ?>
+
+    <script>
+    const TEMA_CLARO  = 'light'; // Puedes usar 'corporate' en Dirección y 'emerald' en Docentes
+    const TEMA_OSCURO = 'dark';  // Otras opciones oscuras de DaisyUI: 'dim', 'night', 'dracula'
+
+    // Sincronizar la posición del interruptor al cargar la página
+    document.addEventListener('DOMContentLoaded', () => {
+        const actual = localStorage.getItem('tema_sistema') || TEMA_CLARO;
+        const chk = document.getElementById('toggle_tema');
+        if (chk) {
+            chk.checked = (actual === TEMA_OSCURO);
+        }
+    });
+
+    function cambiarTema(checkbox) {
+        const nuevoTema = checkbox.checked ? TEMA_OSCURO : TEMA_CLARO;
+        document.documentElement.setAttribute('data-theme', nuevoTema);
+        localStorage.setItem('tema_sistema', nuevoTema);
+    }
+</script>
+
 </body>
 </html>
