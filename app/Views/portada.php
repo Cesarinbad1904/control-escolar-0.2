@@ -48,7 +48,7 @@
                 Bienvenido al Sistema de Control Escolar
             </h1>
             <p class="text-sm sm:text-base text-base-content/70 mt-4 leading-relaxed">
-                Selecciona el perfil correspondiente para realizar trámites de inscripción en línea, gestionar calificaciones de grupo o administrar la información académica del plantel.
+                Selecciona el perfil correspondiente para realizar trámites de inscripción en línea, gestión docente o administración académica del plantel.
             </p>
         </div>
 
@@ -69,7 +69,7 @@
                             Padres y Tutores
                         </h2>
                         <p class="text-sm text-base-content/70 leading-relaxed">
-                            Realiza el proceso de inscripción o reinscripción validando la CURP del alumno y completando su ficha de datos personales, tutores e historial médico.
+                            Realiza el proceso de inscripción o reinscripción <!-- validando la CURP del alumno y completando su ficha de datos personales, tutores e historial médico.-->
                         </p>
                     </div>
 
@@ -98,7 +98,7 @@
                             Portal Docentes
                         </h2>
                         <p class="text-sm text-base-content/70 leading-relaxed">
-                            Accede a tu grupo asignado para consultar el directorio de emergencia, imprimir listas de asistencia, capturar calificaciones trimestrales y actualizar tu expediente.
+                            <!-- Accede a tu grupo asignado para consultar el directorio de emergencia, imprimir listas de asistencia, capturar calificaciones trimestrales y actualizar tu expediente. -->
                         </p>
                     </div>
 
@@ -128,7 +128,7 @@
                             Dirección Escolar
                         </h2>
                         <p class="text-sm text-base-content/70 leading-relaxed">
-                            Administración general del plantel, estadística oficial por edades, autorización de alumnos, plantilla docente, generación de listas y concentrados académicos.
+                            <!--  Administración general del plantel estadística oficial por edades, autorización de alumnos, plantilla docente, generación de listas y concentrados académicos.-->
                         </p>
                     </div>
 

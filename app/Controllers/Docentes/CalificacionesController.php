@@ -7,20 +7,71 @@ use App\Controllers\BaseController;
 class CalificacionesController extends BaseController
 {
 
+/**
+     * Evalúa si el docente logueado tiene permitido capturar en el periodo indicado
+     * combinando su regla individual ('GLOBAL', 'HABILITADO', 'BLOQUEADO') con la global de la escuela.
+     */
+    private function puedeCapturarPeriodo(int $idDocente, int $periodo): array
+    {
+        $db = \Config\Database::connect();
 
-    public function index()
+        $docente = $db->table('docentes')
+            ->select('permiso_captura')
+            ->where('id_docente', $idDocente)
+            ->get()
+            ->getRow();
+
+        $reglaDocente = $docente->permiso_captura ?? 'GLOBAL';
+
+        if ($reglaDocente === 'BLOQUEADO') {
+            return [
+                'permitido' => false,
+                'motivo'    => 'Tu acceso para captura de calificaciones se encuentra suspendido temporalmente por Dirección Escolar.',
+            ];
+        }
+
+        if ($reglaDocente === 'HABILITADO') {
+            return [
+                'permitido' => true,
+                'motivo'    => 'Tienes una prórroga especial habilitada por Dirección Escolar.',
+            ];
+        }
+
+        // Regla GLOBAL: verificar si el trimestre está abierto en la tabla 'escuela'
+        $campoEscuela = "captura_p{$periodo}";
+        $escuela = $db->table('escuela')
+            ->select('captura_p1, captura_p2, captura_p3')
+            ->get()
+            ->getRow();
+
+        $abiertoGlobal = ($escuela && ($escuela->$campoEscuela ?? 'NO') === 'SI');
+
+        return [
+            'permitido' => $abiertoGlobal,
+            'motivo'    => $abiertoGlobal
+                ? ''
+                : "El periodo de captura para el {$periodo}° Trimestre se encuentra cerrado por Dirección Escolar.",
+        ];
+    }
+
+    
+
+public function index()
     {
         $db      = \Config\Database::connect();
         $session = session();
 
-        $grado   = $session->get('docente_grado');
-        $grupo   = $session->get('docente_grupo');
-        $periodo = (int) ($this->request->getGet('periodo') ?? 1);
+        $idDocente = (int) $session->get('id_docente');
+        $grado     = $session->get('docente_grado');
+        $grupo     = $session->get('docente_grupo');
+        $periodo   = (int) ($this->request->getGet('periodo') ?? 1);
 
-        // Validar que el periodo sea 1, 2 o 3
         if (!in_array($periodo, [1, 2, 3], true)) {
             $periodo = 1;
         }
+
+        // Verificar permiso de captura para este periodo
+        $estadoCaptura = $this->puedeCapturarPeriodo($idDocente, $periodo);
 
         // 1. Obtener alumnos activos del grupo del docente
         $alumnos = $db->table('alumnos_inscritos a')
@@ -50,9 +101,7 @@ class CalificacionesController extends BaseController
             ->get()
             ->getResult();
 
-        
         // 2. Garantizar que todo alumno inscrito tenga su registro base en la tabla calificaciones
-        $seCrearonRegistros = false;
         foreach ($alumnos as $al) {
             if (is_null($al->id_calif)) {
                 $db->table('calificaciones')->insert(['id_alumno' => $al->id_alumno]);
@@ -61,38 +110,47 @@ class CalificacionesController extends BaseController
                 $al->c_103 = 5;
                 $al->c_104 = 5;
                 $al->inasistencias = '0';
-                $seCrearonRegistros = true;
             }
         }
 
         $data = [
-            'titulo'  => 'Captura de Calificaciones',
-            'grado'   => $grado,
-            'grupo'   => $grupo,
-            'periodo' => $periodo,
-            'alumnos' => $alumnos,
+            'titulo'          => 'Captura de Calificaciones',
+            'grado'           => $grado,
+            'grupo'           => $grupo,
+            'periodo'         => $periodo,
+            'alumnos'         => $alumnos,
+            'capturaAbierta'  => $estadoCaptura['permitido'],
+            'motivoBloqueo'   => $estadoCaptura['motivo'],
         ];
 
         return view('docentes/calificaciones/index', $data);
     }
+   
 
 
-
-    public function guardar()
+     public function guardar()
     {
         $db      = \Config\Database::connect();
         $session = session();
 
-        $grado   = $session->get('docente_grado');
-        $grupo   = $session->get('docente_grupo');
-        $periodo = (int) $this->request->getPost('periodo');
-        $notas   = $this->request->getPost('notas'); // Arreglo indexado por [id_alumno]
+        $idDocente = (int) $session->get('id_docente');
+        $grado     = $session->get('docente_grado');
+        $grupo     = $session->get('docente_grupo');
+        $periodo   = (int) $this->request->getPost('periodo');
+        $notas     = $this->request->getPost('notas');
 
         if (!in_array($periodo, [1, 2, 3], true) || empty($notas) || !is_array($notas)) {
             return redirect()->back()->with('error', 'Datos de evaluación inválidos.');
         }
 
-        // Obtener los IDs de alumnos válidos que realmente pertenecen al grupo de este docente
+        // Doble seguridad en servidor: impedir guardar si el periodo está cerrado
+        $estadoCaptura = $this->puedeCapturarPeriodo($idDocente, $periodo);
+        if (!$estadoCaptura['permitido']) {
+            return redirect()->to(base_url("docentes/calificaciones?periodo={$periodo}"))
+                             ->with('error', $estadoCaptura['motivo']);
+        }
+
+        // Obtener los IDs de alumnos válidos del grupo de este docente
         $alumnosValidos = $db->table('alumnos_inscritos')
             ->select('id_alumno')
             ->where('grado', $grado)
@@ -108,29 +166,23 @@ class CalificacionesController extends BaseController
         foreach ($notas as $idAlumno => $campos) {
             $idAlumno = (int) $idAlumno;
 
-            // Seguridad: ignorar cualquier ID que no pertenezca al grupo del maestro
             if (!in_array($idAlumno, $idsPermitidos)) {
                 continue;
             }
 
-            // Sanitizar calificaciones entre 5 y 10
-            $c1 = max(5, min(10, (int) ($campos['c_101'] ?? 5)));
-            $c2 = max(5, min(10, (int) ($campos['c_102'] ?? 5)));
-            $c3 = max(5, min(10, (int) ($campos['c_103'] ?? 5)));
-            $c4 = max(5, min(10, (int) ($campos['c_104'] ?? 5)));
-
-            // Sanitizar inasistencias (CHAR(2), de 0 a 99)
+            $c1      = max(5, min(10, (int) ($campos['c_101'] ?? 5)));
+            $c2      = max(5, min(10, (int) ($campos['c_102'] ?? 5)));
+            $c3      = max(5, min(10, (int) ($campos['c_103'] ?? 5)));
+            $c4      = max(5, min(10, (int) ($campos['c_104'] ?? 5)));
             $inasist = max(0, min(99, (int) ($campos['inasistencias'] ?? 0)));
 
-            $datosActualizar = [
+            $builderCalif->where('id_alumno', $idAlumno)->update([
                 "asig_{$periodo}01"        => $c1,
                 "asig_{$periodo}02"        => $c2,
                 "asig_{$periodo}03"        => $c3,
                 "asig_{$periodo}04"        => $c4,
                 "inasistencias_{$periodo}" => (string) $inasist,
-            ];
-
-            $builderCalif->where('id_alumno', $idAlumno)->update($datosActualizar);
+            ]);
         }
 
         $db->transComplete();
@@ -142,6 +194,7 @@ class CalificacionesController extends BaseController
         return redirect()->to(base_url("docentes/calificaciones?periodo={$periodo}"))
                          ->with('success', "Calificaciones del {$periodo}° Periodo guardadas correctamente.");
     }
+   
 
 
         public function concentrado()

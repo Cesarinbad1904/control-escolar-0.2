@@ -175,10 +175,19 @@
             </div>
         </div>
 
+               <!-- Contenedor seguro para pasar los datos de PHP a JS sin marcar errores de sintaxis en el editor -->
+        <div id="datos_concentrado_json" 
+             class="hidden" 
+             data-alumnos='<?= esc(json_encode($alumnos), 'attr') ?>'
+             data-grado="<?= esc($grado) ?>"
+             data-grupo="<?= esc($grupo) ?>">
+        </div>
+
         <script>
-            const concentradoData = <?= json_encode($alumnos, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
-            const gradoGrupo = "<?= esc($grado, 'js') ?>";
-            const grupoNombre = "<?= esc($grupo, 'js') ?>";
+            const contenedorDatos = document.getElementById('datos_concentrado_json');
+            const concentradoData = JSON.parse(contenedorDatos.dataset.alumnos || '[]');
+            const gradoGrupo      = contenedorDatos.dataset.grado || '';
+            const grupoNombre     = contenedorDatos.dataset.grupo || '';
 
             function exportarConcentradoCSV() {
                 const escCsv = val => `"${String(val ?? '').replace(/"/g, '""')}"`;

@@ -243,17 +243,26 @@ class Docentes extends Migration
                 'constraint' => 50,
                 'null'       => false,
             ],
+
             'password' => [
                 'type'       => 'VARCHAR',
                 'constraint' => 255, // Necesario para almacenar hashes seguros (bcrypt / argon2id)
                 'null'       => false,
             ],
+            
             'activo' => [
                 'type'       => 'ENUM',
                 'constraint' => ['SI', 'NO'],
                 'default'    => 'SI',
                 'null'       => false,
             ],
+
+            'permiso_captura' => [
+                'type'       => 'ENUM',
+                'constraint' => ['GLOBAL', 'HABILITADO', 'BLOQUEADO'],
+                'default'    => 'GLOBAL',
+                'null'       => false
+            ]
         ]);
 
         $this->forge->addKey('id_docente', true);

@@ -24,7 +24,10 @@ class EscuelaModel extends Model
         'telefono', 
         'email',
         'ciclo_escolar',
-        'fecha_referencia'
+        'fecha_referencia',
+        'captura_p1',
+        'captura_p2',
+        'captura_p3',
     ];
 
     protected bool $allowEmptyInserts = false;

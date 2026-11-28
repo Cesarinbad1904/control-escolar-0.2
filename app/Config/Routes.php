@@ -85,6 +85,12 @@ $routes->get('panel', 'DashboardController::index'); // Dashboard
     // Consulta de Calificaciones por Grupo en Dirección Escolar
     $routes->get('calificaciones', 'CalificacionesController::index');
 
+    // Control de Periodos de Captura de Calificaciones
+    $routes->get('calificaciones/control', 'CalificacionesController::control');
+    $routes->post('calificaciones/guardar-global', 'CalificacionesController::guardarGlobal');
+    $routes->post('calificaciones/guardar-docentes', 'CalificacionesController::guardarDocentes');
+
+
 
     // Administración de Docentes (Plantilla Docente)
     $routes->get('docentes', 'DocentesController::index');

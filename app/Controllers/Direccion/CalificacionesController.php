@@ -107,4 +107,81 @@ class CalificacionesController extends BaseController
 
         return view('direccion/calificaciones/index', $data);
     }
+    
+
+        public function control()
+    {
+        $escuelaModel = new \App\Models\EscuelaModel();
+        $docenteModel = new \App\Models\DocenteModel();
+
+        $escuela = $escuelaModel->first();
+        
+        // Obtener docentes activos ordenados por grado y grupo
+        $docentes = $docenteModel
+            ->where('activo', 'SI')
+            ->orderBy('grado', 'ASC')
+            ->orderBy('grupo', 'ASC')
+            ->orderBy('nombre', 'ASC')
+            ->findAll();
+
+        $data = [
+            'titulo'   => 'Control de Periodos de Captura',
+            'escuela'  => $escuela,
+            'docentes' => $docentes,
+        ];
+
+        return view('direccion/calificaciones/control', $data);
+    }
+
+
+
+    public function guardarGlobal()
+    {
+        $escuelaModel = new \App\Models\EscuelaModel();
+        $escuela      = $escuelaModel->first();
+
+        if (!$escuela) {
+            return redirect()->back()->with('error', 'No se encontró la configuración de la escuela.');
+        }
+
+        // Si el checkbox viene marcado es 'SI', de lo contrario 'NO'
+        $p1 = $this->request->getPost('captura_p1') === 'SI' ? 'SI' : 'NO';
+        $p2 = $this->request->getPost('captura_p2') === 'SI' ? 'SI' : 'NO';
+        $p3 = $this->request->getPost('captura_p3') === 'SI' ? 'SI' : 'NO';
+
+        $escuelaModel->update($escuela->id_escuela, [
+            'captura_p1' => $p1,
+            'captura_p2' => $p2,
+            'captura_p3' => $p3,
+        ]);
+
+        return redirect()->to(base_url('direccion/calificaciones/control'))
+                         ->with('success', 'El estado global de los periodos de captura se actualizó correctamente.');
+    }
+
+
+
+    public function guardarDocentes()
+    {
+        $permisos = $this->request->getPost('permisos'); // Arreglo [id_docente => 'GLOBAL'|'HABILITADO'|'BLOQUEADO']
+
+        if (empty($permisos) || !is_array($permisos)) {
+            return redirect()->back()->with('error', 'No se recibieron datos de docentes para actualizar.');
+        }
+
+        $docenteModel = new \App\Models\DocenteModel();
+        $permitidos   = ['GLOBAL', 'HABILITADO', 'BLOQUEADO'];
+
+        foreach ($permisos as $idDocente => $estado) {
+            if (in_array($estado, $permitidos, true)) {
+                $docenteModel->update((int) $idDocente, [
+                    'permiso_captura' => $estado,
+                ]);
+            }
+        }
+
+        return redirect()->to(base_url('direccion/calificaciones/control'))
+                         ->with('success', 'Los permisos individuales por docente se actualizaron correctamente.');
+    }
+
 }

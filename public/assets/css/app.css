@@ -4153,6 +4153,9 @@
   .mt-4 {
     margin-top: calc(var(--spacing) * 4);
   }
+  .mt-5 {
+    margin-top: calc(var(--spacing) * 5);
+  }
   .mt-6 {
     margin-top: calc(var(--spacing) * 6);
   }
@@ -5021,6 +5024,15 @@
       border-color: color-mix(in oklab, var(--color-primary) 40%, transparent);
     }
   }
+  .border-success\/40 {
+    border-color: var(--color-success);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-success) 40%, transparent);
+    }
+  }
+  .border-warning {
+    border-color: var(--color-warning);
+  }
   @layer daisyui.l1.l2 {
     :is(.tabs-lift :checked, .tabs-lift label:has(:checked), .tabs-lift :is(:is(.tab-active), [aria-selected="true"], [aria-current="true"], [aria-current="page"])) + .tab-content:nth-child(1) {
       --tabcontent-radius-ss: var(--radius-box);
@@ -5477,6 +5489,9 @@
   .pb-2 {
     padding-bottom: calc(var(--spacing) * 2);
   }
+  .pb-3 {
+    padding-bottom: calc(var(--spacing) * 3);
+  }
   .pb-4 {
     padding-bottom: calc(var(--spacing) * 4);
   }
@@ -5864,6 +5879,18 @@
     .select-accent:open {
       --input-color: var(--color-accent);
     }
+    :is(.select-error) {
+      --input-color: var(--color-error);
+    }
+    .select-error:focus {
+      --input-color: var(--color-error);
+    }
+    .select-error:focus-within {
+      --input-color: var(--color-error);
+    }
+    .select-error:open {
+      --input-color: var(--color-error);
+    }
     :is(.select-info) {
       --input-color: var(--color-info);
     }
@@ -5899,6 +5926,18 @@
     }
     .select-secondary:open {
       --input-color: var(--color-secondary);
+    }
+    :is(.select-success) {
+      --input-color: var(--color-success);
+    }
+    .select-success:focus {
+      --input-color: var(--color-success);
+    }
+    .select-success:focus-within {
+      --input-color: var(--color-success);
+    }
+    .select-success:open {
+      --input-color: var(--color-success);
     }
     .btn-accent {
       --btn-color: var(--color-accent);
@@ -6037,6 +6076,18 @@
     .badge-warning {
       --badge-color: var(--color-warning);
       --badge-fg: var(--color-warning-content);
+    }
+    .toggle-lg:is([type="checkbox"]) {
+      --size: calc(var(--size-selector, 0.25rem) * 7);
+    }
+    .toggle-lg:has([type="checkbox"]) {
+      --size: calc(var(--size-selector, 0.25rem) * 7);
+    }
+    .toggle-success:checked {
+      --input-color: var(--color-success);
+    }
+    .toggle-success[aria-checked="true"] {
+      --input-color: var(--color-success);
     }
   }
   @layer daisyui.l1.l2.l3 {

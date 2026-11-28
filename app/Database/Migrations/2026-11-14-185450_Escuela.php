@@ -101,6 +101,30 @@ class Escuela extends Migration
                     'type'    => 'DATE',
                     'null'    => FALSE,
                     'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP'), // Captura la fecha actual automáticamente
+                ], 
+
+
+                'captura_p1' => [
+                'type'       => 'ENUM',
+                'constraint' => ['SI', 'NO'],
+                'default'    => 'SI', // Inicia abierto el 1° periodo para pruebas
+                'null'       => false
+                ],
+
+
+                'captura_p2' => [
+                    'type'       => 'ENUM',
+                    'constraint' => ['SI', 'NO'],
+                    'default'    => 'NO',
+                    'null'       => false
+                ],
+
+
+                'captura_p3' => [
+                    'type'       => 'ENUM',
+                    'constraint' => ['SI', 'NO'],
+                    'default'    => 'NO',
+                    'null'       => false
                 ]
                                     
             ]);

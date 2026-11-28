@@ -55,6 +55,7 @@ class DocenteModel extends Model
         'usuario',
         'password',
         'activo',
+        'permiso_captura',
     ];
 
     // Callbacks para encriptar la contraseña automáticamente

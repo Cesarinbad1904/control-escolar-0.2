@@ -22,6 +22,24 @@
         </div>
     <?php endif; ?>
 
+    <!-- Aviso de Periodo Cerrado / Solo Lectura -->
+    <?php if (!$capturaAbierta): ?>
+        <div role="alert" class="alert alert-warning shadow-sm mb-6 border border-warning">
+            <svg xmlns="http://w3.org" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <div>
+                <h3 class="font-bold text-sm">Modo Solo Lectura (Captura Cerrada)</h3>
+                <div class="text-xs"><?= esc($motivoBloqueo) ?></div>
+            </div>
+        </div>
+    <?php elseif (!empty($motivoBloqueo)): ?>
+        <!-- Aviso si tiene prórroga especial habilitada -->
+        <div role="alert" class="alert alert-info shadow-sm mb-6 text-xs py-3">
+            <span><strong>Aviso:</strong> <?= esc($motivoBloqueo) ?></span>
+        </div>
+    <?php endif; ?>
+
     <!-- Encabezado y Selector de Periodo -->
     <div class="card bg-base-100 shadow-sm border border-base-200 mb-6">
         <div class="card-body p-5 sm:p-6">
@@ -58,7 +76,6 @@
         </div>
     <?php else: ?>
 
-        <!-- Formulario de Captura Masiva -->
         <form action="<?= base_url('docentes/calificaciones/guardar') ?>" method="post">
             <?= csrf_field() ?>
             <input type="hidden" name="periodo" value="<?= $periodo ?>">
@@ -68,15 +85,23 @@
                     
                     <!-- Barra superior de la tabla -->
                     <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-base-200/50 border-b border-base-200">
-                        <span class="text-sm font-bold text-primary uppercase tracking-wider">
-                            Evaluación: <?= $periodo ?>° Periodo (Trimestre <?= $periodo ?>)
-                        </span>
-                        <button type="submit" class="btn btn-success text-white btn-sm gap-2">
-                            <svg xmlns="http://w3.org" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                            </svg>
-                            Guardar Calificaciones
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold text-primary uppercase tracking-wider">
+                                Evaluación: <?= $periodo ?>° Periodo (Trimestre <?= $periodo ?>)
+                            </span>
+                            <span class="badge badge-sm font-semibold <?= $capturaAbierta ? 'badge-success text-white' : 'badge-warning' ?>">
+                                <?= $capturaAbierta ? 'Abierto' : 'Cerrado' ?>
+                            </span>
+                        </div>
+
+                        <?php if ($capturaAbierta): ?>
+                            <button type="submit" class="btn btn-success text-white btn-sm gap-2">
+                                <svg xmlns="http://w3.org" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                </svg>
+                                Guardar Calificaciones
+                            </button>
+                        <?php endif; ?>
                     </div>
 
                     <!-- Tabla de Captura -->
@@ -95,7 +120,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php $num = 1; ?>
+                                <?php $num = 1; $attrDisabled = $capturaAbierta ? '' : 'disabled'; ?>
                                 <?php foreach ($alumnos as $al): ?>
                                     <?php
                                         $nombreCompleto = trim("{$al->primer_apellido_alumno} {$al->segundo_apellido_alumno} {$al->nombre_alumno}");
@@ -107,59 +132,43 @@
                                             <?= esc($nombreCompleto) ?>
                                         </td>
 
-                                        <!-- Lenguajes -->
                                         <td class="text-center">
-                                            <input type="number" 
-                                                   name="notas[<?= $al->id_alumno ?>][c_101]" 
-                                                   value="<?= (int) $al->c_101 ?>" 
-                                                   min="5" max="10" step="1" required
+                                            <input type="number" name="notas[<?= $al->id_alumno ?>][c_101]" value="<?= (int) $al->c_101 ?>" 
+                                                   min="5" max="10" step="1" required <?= $attrDisabled ?>
                                                    oninput="recalcularPromedio(this)"
                                                    class="input input-bordered input-sm w-16 text-center font-bold input-nota <?= $al->c_101 == 5 ? 'text-error' : '' ?>" />
                                         </td>
 
-                                        <!-- Saberes -->
                                         <td class="text-center">
-                                            <input type="number" 
-                                                   name="notas[<?= $al->id_alumno ?>][c_102]" 
-                                                   value="<?= (int) $al->c_102 ?>" 
-                                                   min="5" max="10" step="1" required
+                                            <input type="number" name="notas[<?= $al->id_alumno ?>][c_102]" value="<?= (int) $al->c_102 ?>" 
+                                                   min="5" max="10" step="1" required <?= $attrDisabled ?>
                                                    oninput="recalcularPromedio(this)"
                                                    class="input input-bordered input-sm w-16 text-center font-bold input-nota <?= $al->c_102 == 5 ? 'text-error' : '' ?>" />
                                         </td>
 
-                                        <!-- Ética -->
                                         <td class="text-center">
-                                            <input type="number" 
-                                                   name="notas[<?= $al->id_alumno ?>][c_103]" 
-                                                   value="<?= (int) $al->c_103 ?>" 
-                                                   min="5" max="10" step="1" required
+                                            <input type="number" name="notas[<?= $al->id_alumno ?>][c_103]" value="<?= (int) $al->c_103 ?>" 
+                                                   min="5" max="10" step="1" required <?= $attrDisabled ?>
                                                    oninput="recalcularPromedio(this)"
                                                    class="input input-bordered input-sm w-16 text-center font-bold input-nota <?= $al->c_103 == 5 ? 'text-error' : '' ?>" />
                                         </td>
 
-                                        <!-- De lo humano -->
                                         <td class="text-center">
-                                            <input type="number" 
-                                                   name="notas[<?= $al->id_alumno ?>][c_104]" 
-                                                   value="<?= (int) $al->c_104 ?>" 
-                                                   min="5" max="10" step="1" required
+                                            <input type="number" name="notas[<?= $al->id_alumno ?>][c_104]" value="<?= (int) $al->c_104 ?>" 
+                                                   min="5" max="10" step="1" required <?= $attrDisabled ?>
                                                    oninput="recalcularPromedio(this)"
                                                    class="input input-bordered input-sm w-16 text-center font-bold input-nota <?= $al->c_104 == 5 ? 'text-error' : '' ?>" />
                                         </td>
 
-                                        <!-- Promedio calculado en vivo -->
                                         <td class="text-center bg-base-200/40 font-bold">
                                             <span class="badge badge-ghost font-mono font-bold celda-promedio">
                                                 <?= $promInicial ?>
                                             </span>
                                         </td>
 
-                                        <!-- Inasistencias -->
                                         <td class="text-center">
-                                            <input type="number" 
-                                                   name="notas[<?= $al->id_alumno ?>][inasistencias]" 
-                                                   value="<?= (int) $al->inasistencias ?>" 
-                                                   min="0" max="99" step="1" required
+                                            <input type="number" name="notas[<?= $al->id_alumno ?>][inasistencias]" value="<?= (int) $al->inasistencias ?>" 
+                                                   min="0" max="99" step="1" required <?= $attrDisabled ?>
                                                    class="input input-bordered input-sm w-16 text-center" />
                                         </td>
                                     </tr>
@@ -168,18 +177,19 @@
                         </table>
                     </div>
 
-                    <!-- Pie del Formulario -->
-                    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 bg-base-200/30 border-t border-base-200">
-                        <span class="text-xs text-base-content/60">
-                            * Asegúrate de presionar <strong>Guardar Calificaciones</strong> antes de cambiar de periodo.
-                        </span>
-                        <button type="submit" class="btn btn-success text-white gap-2 px-6">
-                            <svg xmlns="http://w3.org" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                            </svg>
-                            Guardar Calificaciones
-                        </button>
-                    </div>
+                    <?php if ($capturaAbierta): ?>
+                        <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 bg-base-200/30 border-t border-base-200">
+                            <span class="text-xs text-base-content/60">
+                                * Asegúrate de presionar <strong>Guardar Calificaciones</strong> antes de cambiar de periodo.
+                            </span>
+                            <button type="submit" class="btn btn-success text-white gap-2 px-6">
+                                <svg xmlns="http://w3.org" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                </svg>
+                                Guardar Calificaciones
+                            </button>
+                        </div>
+                    <?php endif; ?>
 
                 </div>
             </div>
@@ -190,7 +200,6 @@
 
 <script>
 function recalcularPromedio(input) {
-    // Resaltar en rojo si la nota es 5
     if (parseInt(input.value) === 5) {
         input.classList.add('text-error');
     } else {
@@ -203,13 +212,11 @@ function recalcularPromedio(input) {
 
     notas.forEach(n => {
         const val = parseFloat(n.value);
-        if (!isNaN(val)) {
-            suma += val;
-        }
+        if (!isNaN(val)) suma += val;
     });
 
-    const promedio = (suma / notas.length).toFixed(1);
-    fila.querySelector('.celda-promedio').textContent = promedio;
+    fila.querySelector('.celda-promedio').textContent = (suma / notas.length).toFixed(1);
 }
 </script>
 <?= $this->endSection() ?>
+
