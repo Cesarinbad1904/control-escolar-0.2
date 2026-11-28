@@ -13,6 +13,6 @@
         <span class="badge badge-ghost hidden sm:inline-flex">
             <?= esc(session('nombre_usuario') ?? 'Dirección Escolar') ?>
         </span>
-        <a href="<?= site_url('logout') ?>" class="btn btn-outline btn-error btn-sm">Salir</a>
+        <a href="<?= site_url('direccion/logout') ?>" class="btn btn-outline btn-error btn-sm">Salir</a>
     </div>
 </header>

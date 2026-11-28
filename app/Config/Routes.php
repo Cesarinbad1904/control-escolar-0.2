@@ -33,10 +33,19 @@ $routes->group('inscripciones', ['namespace'=>'\App\Controllers\inscripciones'],
 });
 
 
-// Grupo exclusivo para Dirección Escolar
+
+//Rutas públicas de acceso para Dirección Escolar
+$routes->group('direccion', ['namespace' => 'App\Controllers\Direccion'], static function ($routes) {
+    $routes->get('login', 'AuthController::login');
+    $routes->post('autenticar', 'AuthController::autenticar');
+    $routes->get('logout', 'AuthController::logout');
+});
+
+
+// Grupo exclusivo y protegido para Dirección Escolar
 $routes->group('direccion', [
-    'namespace' => 'App\Controllers\Direccion'
-    //'filter'    => 'authRole:direccion' // Filtro que valida sesión y rol
+    'namespace' => 'App\Controllers\Direccion',
+    'filter'    => 'direccionAuth'
 ], static function ($routes) {
    
 $routes->get('panel', 'DashboardController::index'); // Dashboard
@@ -53,9 +62,7 @@ $routes->get('panel', 'DashboardController::index'); // Dashboard
     // Estadística por edades (Formato estadístico)
     $routes->get('alumnos/estadistica-edades', 'AlumnosController::estadisticaEdades');
 
-    
-
-
+   
     // Módulo de Tutores
     $routes->get('tutores', 'TutoresController::index');
 
@@ -71,25 +78,37 @@ $routes->get('panel', 'DashboardController::index'); // Dashboard
     $routes->post('alumnos-base/eliminar', 'AlumnosBaseController::eliminar');
 
 
-
     // Generador de Listas Personalizadas
     $routes->get('listas/generador', 'ListasController::generador');
+
+
+    // Consulta de Calificaciones por Grupo en Dirección Escolar
+    $routes->get('calificaciones', 'CalificacionesController::index');
+
+
+    // Administración de Docentes (Plantilla Docente)
+    $routes->get('docentes', 'DocentesController::index');
+    $routes->post('docentes/guardar', 'DocentesController::guardar');
+    $routes->post('docentes/asignacion', 'DocentesController::actualizarAsignacion');
+    $routes->post('docentes/password', 'DocentesController::resetPassword');
+    $routes->get('docentes/ver/(:num)', 'DocentesController::ver/$1');
+
+    // Eliminar docente de la plantilla
+    $routes->post('docentes/eliminar', 'DocentesController::eliminar');
+
+    // Configuración de Datos de la Escuela
+    $routes->get('escuela', 'EscuelaController::index');
+    $routes->post('escuela/actualizar', 'EscuelaController::actualizar');
+
+    // Gestión de Usuarios Administrativos de Dirección
+    $routes->get('usuarios', 'UsuariosController::index');
+    $routes->post('usuarios/guardar', 'UsuariosController::guardar');
+    $routes->post('usuarios/editar', 'UsuariosController::editar');
+    $routes->post('usuarios/password', 'UsuariosController::cambiarPassword');
+    $routes->post('usuarios/eliminar', 'UsuariosController::eliminar');
    
 });
 
-
-
-/*
-// Grupo exclusivo para Docentes
-$routes->group('docentes', [
-    'namespace' => 'App\Controllers\Docentes',
-    'filter'    => 'authRole:docente'
-], static function ($routes) {
-    $routes->get('mis-grupos', 'GruposController::index');
-    $routes->post('calificaciones/subir', 'CalificacionesController::subir');
-    $routes->get('asistencia/(:num)', 'AsistenciaController::pasarLista/$1');
-});
-*/
 
 
 // ========== Rutas públicas de acceso para Docentes ==========================
@@ -101,10 +120,22 @@ $routes->group('docentes', ['namespace' => 'App\Controllers\Docentes'], static f
 
 
 // Grupo exclusivo y protegido para Docentes
-$routes->group('docentes', [
-    'namespace' => 'App\Controllers\Docentes',
-    'filter'    => 'docenteAuth'
+$routes->group('docentes', ['namespace' => 'App\Controllers\Docentes', 
+'filter'    => 'docenteAuth'
 ], static function ($routes) {
     $routes->get('panel', 'DashboardController::index');
+    $routes->get('mi-grupo', 'AlumnosController::miGrupo');
+    $routes->get('mi-grupo/ver/(:num)', 'AlumnosController::ver/$1'); 
+
+    // Módulo de Calificaciones
+    $routes->get('calificaciones', 'CalificacionesController::index');
+    $routes->post('calificaciones/guardar', 'CalificacionesController::guardar');
+    $routes->get('calificaciones/concentrado', 'CalificacionesController::concentrado');
+
+    // Perfil del Docente (Expediente y Cambio de Contraseña)
+    $routes->get('mi-perfil', 'PerfilController::index');
+    $routes->post('mi-perfil/actualizar-datos', 'PerfilController::actualizarDatos');
+    $routes->post('mi-perfil/actualizar-password', 'PerfilController::actualizarPassword');
+
 });
 // ==========================================================================

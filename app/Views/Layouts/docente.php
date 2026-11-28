@@ -73,7 +73,7 @@
                     </div>
 
                     <!-- Enlaces de Navegación -->
-                    <ul class="space-y-1 font-medium text-sm">
+                    <ul class="bg-neutral text-neutral-content space-y-1 font-medium text-sm">
                         <li>
                             <a href="<?= base_url('docentes/panel') ?>" class="<?= uri_string() === 'docentes/panel' ? 'active' : '' ?>">
                                 <svg xmlns="http://w3.org" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -98,6 +98,17 @@
                                 Calificaciones
                             </a>
                         </li>
+
+                        <li>
+                            <a href="<?= base_url('docentes/calificaciones/concentrado') ?>" class="<?= uri_string() === 'docentes/calificaciones/concentrado' ? 'active' : '' ?>">
+                                <svg xmlns="http://w3.org" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                </svg>
+                                Concentrado del ciclo escolar
+                            </a>
+                        </li>
+
+
                         <li>
                             <a href="<?= base_url('docentes/mi-perfil') ?>" class="<?= uri_string() === 'docentes/mi-perfil' ? 'active' : '' ?>">
                                 <svg xmlns="http://w3.org" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
