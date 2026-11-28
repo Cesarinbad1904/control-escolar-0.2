@@ -90,6 +90,9 @@ $routes->get('panel', 'DashboardController::index'); // Dashboard
     $routes->post('calificaciones/guardar-global', 'CalificacionesController::guardarGlobal');
     $routes->post('calificaciones/guardar-docentes', 'CalificacionesController::guardarDocentes');
 
+    // Monitor de Avance de Captura de Calificaciones
+    $routes->get('calificaciones/avance', 'CalificacionesController::avance');
+
 
 
     // Administración de Docentes (Plantilla Docente)
@@ -112,7 +115,7 @@ $routes->get('panel', 'DashboardController::index'); // Dashboard
     $routes->post('usuarios/editar', 'UsuariosController::editar');
     $routes->post('usuarios/password', 'UsuariosController::cambiarPassword');
     $routes->post('usuarios/eliminar', 'UsuariosController::eliminar');
-   
+  
 });
 
 

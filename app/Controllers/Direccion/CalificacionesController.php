@@ -184,4 +184,139 @@ class CalificacionesController extends BaseController
                          ->with('success', 'Los permisos individuales por docente se actualizaron correctamente.');
     }
 
+
+    
+        public function avance()
+    {
+        $db      = \Config\Database::connect();
+        $periodo = (int) ($this->request->getGet('periodo') ?? 1);
+
+        if (!in_array($periodo, [1, 2, 3], true)) {
+            $periodo = 1;
+        }
+
+        // 1. Obtener estado global del periodo seleccionado en la escuela
+        $escuela      = $db->table('escuela')->select('ciclo_escolar, captura_p1, captura_p2, captura_p3')->get()->getRow();
+        $campoEstado  = "captura_p{$periodo}";
+        $periodoAbierto = ($escuela && ($escuela->$campoEstado ?? 'NO') === 'SI');
+
+        // 2. Obtener docentes activos indexados por "GRADO_GRUPO" para cruzar quién atiende cada salón
+        $docentesRaw = $db->table('docentes')
+            ->select('nombre, grado, grupo, permiso_captura')
+            ->where('activo', 'SI')
+            ->get()
+            ->getResult();
+
+        $mapaDocentes = [];
+        foreach ($docentesRaw as $doc) {
+            if (!empty($doc->grado) && !empty($doc->grupo)) {
+                $mapaDocentes["{$doc->grado}_{$doc->grupo}"] = $doc;
+            }
+        }
+
+        // 3. Consultar todos los alumnos activos y sus calificaciones del periodo elegido
+        $alumnos = $db->table('alumnos_inscritos a')
+            ->select([
+                'a.grado',
+                'a.grupo',
+                "c.asig_{$periodo}01 AS c1",
+                "c.asig_{$periodo}02 AS c2",
+                "c.asig_{$periodo}03 AS c3",
+                "c.asig_{$periodo}04 AS c4",
+                "c.inasistencias_{$periodo} AS inasist",
+            ])
+            ->join('calificaciones c', 'c.id_alumno = a.id_alumno', 'left')
+            ->groupStart()
+                ->where('a.mov_f IS NULL')
+                ->orWhere('a.mov_f !=', 'B')
+            ->groupEnd()
+            ->orderBy('a.grado', 'ASC')
+            ->orderBy('a.grupo', 'ASC')
+            ->get()
+            ->getResult();
+
+        // 4. Agrupar estadísticas por cada Grado y Grupo
+        $gruposResumen = [];
+        $totalAlumnosEscuela   = 0;
+        $totalEvaluadosEscuela = 0;
+
+        foreach ($alumnos as $al) {
+            $llave = "{$al->grado}_{$al->grupo}";
+
+            if (!isset($gruposResumen[$llave])) {
+                $docInfo = $mapaDocentes[$llave] ?? null;
+                $gruposResumen[$llave] = [
+                    'grado'           => $al->grado,
+                    'grupo'           => $al->grupo,
+                    'docente'         => $docInfo->nombre ?? 'Sin docente asignado',
+                    'permiso_docente' => $docInfo->permiso_captura ?? 'GLOBAL',
+                    'total_alumnos'   => 0,
+                    'evaluados'       => 0,
+                    'pendientes'      => 0,
+                    'porcentaje'      => 0,
+                ];
+            }
+
+            $gruposResumen[$llave]['total_alumnos']++;
+            $totalAlumnosEscuela++;
+
+            // Se considera evaluado si tiene registro y alguna nota distinta del default (5) o inasistencias > 0
+            $c1 = (int) ($al->c1 ?? 5);
+            $c2 = (int) ($al->c2 ?? 5);
+            $c3 = (int) ($al->c3 ?? 5);
+            $c4 = (int) ($al->c4 ?? 5);
+            $in = (int) ($al->inasist ?? 0);
+
+            $tieneCaptura = ($c1 > 5 || $c2 > 5 || $c3 > 5 || $c4 > 5 || $in > 0);
+
+            if ($tieneCaptura) {
+                $gruposResumen[$llave]['evaluados']++;
+                $totalEvaluadosEscuela++;
+            } else {
+                $gruposResumen[$llave]['pendientes']++;
+            }
+        }
+
+        // 5. Calcular porcentajes finales y contadores de grupos
+        $gruposCompletos  = 0;
+        $gruposEnProceso  = 0;
+        $gruposSinIniciar = 0;
+
+        foreach ($gruposResumen as &$g) {
+            $g['porcentaje'] = $g['total_alumnos'] > 0
+                ? round(($g['evaluados'] / $g['total_alumnos']) * 100)
+                : 0;
+
+            if ($g['porcentaje'] === 100) {
+                $gruposCompletos++;
+            } elseif ($g['porcentaje'] > 0) {
+                $gruposEnProceso++;
+            } else {
+                $gruposSinIniciar++;
+            }
+        }
+        unset($g);
+
+        $porcentajeGlobal = $totalAlumnosEscuela > 0
+            ? round(($totalEvaluadosEscuela / $totalAlumnosEscuela) * 100)
+            : 0;
+
+        $data = [
+            'titulo'                => 'Avance de Captura de Calificaciones',
+            'periodo'               => $periodo,
+            'periodoAbierto'        => $periodoAbierto,
+            'cicloEscolar'          => $escuela->ciclo_escolar ?? '',
+            'gruposResumen'         => $gruposResumen,
+            'totalAlumnosEscuela'   => $totalAlumnosEscuela,
+            'totalEvaluadosEscuela' => $totalEvaluadosEscuela,
+            'porcentajeGlobal'      => $porcentajeGlobal,
+            'gruposCompletos'       => $gruposCompletos,
+            'gruposEnProceso'       => $gruposEnProceso,
+            'gruposSinIniciar'      => $gruposSinIniciar,
+        ];
+
+        return view('direccion/calificaciones/avance', $data);
+    }
+
+
 }

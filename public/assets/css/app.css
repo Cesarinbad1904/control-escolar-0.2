@@ -4466,6 +4466,9 @@
   .h-2 {
     height: calc(var(--spacing) * 2);
   }
+  .h-2\.5 {
+    height: calc(var(--spacing) * 2.5);
+  }
   .h-3\.5 {
     height: calc(var(--spacing) * 3.5);
   }
@@ -5661,6 +5664,15 @@
     }
     .link-primary {
       color: var(--color-primary);
+    }
+    .progress-error {
+      color: var(--color-error);
+    }
+    .progress-success {
+      color: var(--color-success);
+    }
+    .progress-warning {
+      color: var(--color-warning);
     }
   }
   .text-accent {
