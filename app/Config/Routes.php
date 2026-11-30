@@ -122,6 +122,10 @@ $routes->get('panel', 'DashboardController::index'); // Dashboard
     $routes->post('usuarios/editar', 'UsuariosController::editar');
     $routes->post('usuarios/password', 'UsuariosController::cambiarPassword');
     $routes->post('usuarios/eliminar', 'UsuariosController::eliminar');
+
+    // ==============  Constancias ===============
+    // Vista o endpoint para generar la constancia por ID del alumno
+    $routes->get('constancias/calificaciones/(:num)', 'ConstanciaController::calificaciones/$1');
   
 });
 
