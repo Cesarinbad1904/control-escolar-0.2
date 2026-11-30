@@ -23,7 +23,7 @@
     <div class="card-body p-5 sm:p-6">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-base-200 pb-4">
             <div class="flex items-center gap-4">
-                <div class="avatar placeholder">
+                <div class="avatar avatar-placeholder">
                     <div class="bg-primary text-primary-content rounded-full w-14 text-xl font-bold">
                         <span><?= esc(mb_substr($alumno->nombre_alumno, 0, 1) . mb_substr($alumno->primer_apellido_alumno, 0, 1)) ?></span>
                     </div>
