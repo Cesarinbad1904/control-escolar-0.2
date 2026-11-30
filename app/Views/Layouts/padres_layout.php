@@ -109,16 +109,7 @@
 
                     <!-- Enlaces de Navegación -->
                     <ul class="bg-neutral-800 text-neutral-content space-y-1 font-medium text-sm">
-                        <li>
-                            <a href="<?= base_url('consulta/calificaciones') ?>" class="<?= strpos(uri_string(), 'consulta/calificaciones') !== false ? 'active' : '' ?>">
-                                <svg xmlns="http://w3.org" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                                </svg>
-                                Consulta de Calificaciones
-                            </a>
-                        </li>
-
-
+                        
                         <li>
                             <a href="<?= base_url('inscripciones/registro') ?>" class="<?= strpos(uri_string(), 'inscripciones/registro') !== false ? 'active' : '' ?>">
                                 <!-- Heroicon: pencil-square (outline) -->
@@ -127,6 +118,15 @@
                                 </svg>
 
                                 Inscripciones y reinscripciones
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="<?= base_url('consulta/calificaciones') ?>" class="<?= strpos(uri_string(), 'consulta/calificaciones') !== false ? 'active' : '' ?>">
+                                <svg xmlns="http://w3.org" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                                </svg>
+                                Consulta de Calificaciones
                             </a>
                         </li>
 

@@ -424,7 +424,7 @@
         <div class="card-body">
             <div class="flex justify-between items-center mb-2">
                 <h2 class="card-title text-base">Últimos Alumnos Registrados</h2>
-                <a href="<?= site_url('inscripciones') ?>" class="btn btn-primary btn-xs">+ Inscribir</a>
+                <a href="<?= site_url('direccion/alumnos-base/nuevo') ?>" class="btn btn-primary btn-xs">+ Inscribir</a>
             </div>
             
             <div class="overflow-x-auto">
