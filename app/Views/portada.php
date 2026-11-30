@@ -45,7 +45,7 @@
                 Plataforma Integral de Gestión Educativa
             </div>
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-base-content tracking-tight leading-tight">
-                Bienvenido al Sistema de Control Escolar
+                Sistema de Control Escolar
             </h1>
             <p class="text-sm sm:text-base text-base-content/70 mt-4 leading-relaxed">
                 Selecciona el perfil correspondiente para realizar trámites de inscripción en línea, gestión docente o administración académica del plantel.

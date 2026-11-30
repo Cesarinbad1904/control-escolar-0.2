@@ -16,7 +16,7 @@
                 <div>
                     <div class="flex flex-wrap items-center gap-2 mb-1">
                         <h1 class="text-xl sm:text-2xl font-bold text-base-content">
-                            Concentrado Anual de Calificaciones
+                            Concentrado de calificaciones del ciclo escolar
                         </h1>
                         <span class="badge badge-primary font-bold">
                             Grupo <?= esc($grado) ?>° "<?= esc($grupo) ?>"
@@ -73,7 +73,7 @@
                     <table class="table table-xs w-full border-collapse text-center">
                         <thead class="bg-base-200 text-base-content">
                             <!-- Fila 1 de Encabezados: Campos Formativos -->
-                            <tr class="border-b border-base-300 text-[11px]">
+                            <tr class="border-b border-base-300 text-[12px]">
                                 <th rowspan="2" class="w-8 border-r border-base-300">#</th>
                                 <th rowspan="2" class="text-left border-r border-base-300 min-w-[210px]">Nombre del Alumno</th>
                                 <th colspan="4" class="border-r border-base-300 bg-info/10 text-info font-bold py-2">Lenguajes</th>
@@ -98,11 +98,11 @@
                             </tr>
                         </thead>
 
-                        <tbody class="divide-y divide-base-200 text-xs">
+                        <tbody class="divide-y divide-base-200 text-base">
                             <?php $num = 1; ?>
                             <?php foreach ($alumnos as $al): ?>
                                 <?php $nombreCompleto = trim("{$al->primer_apellido_alumno} {$al->segundo_apellido_alumno} {$al->nombre_alumno}"); ?>
-                                <tr class="hover:bg-base-200/40">
+                                <tr class="hover:bg-base-200/40 text-xs">
                                     <td class="font-medium text-base-content/60 border-r border-base-300"><?= $num++ ?></td>
                                     <td class="text-left font-medium whitespace-nowrap border-r border-base-300"><?= esc($nombreCompleto) ?></td>
 

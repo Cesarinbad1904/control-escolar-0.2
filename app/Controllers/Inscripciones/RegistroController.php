@@ -14,11 +14,12 @@ class RegistroController extends BaseController {
 
 // ======================= Página inicial, muestra todos los alumnos ==========
 public function index() {
-
+   
 return view('alumno/buscar_inscripciones');
 
 }
 // =============================================================================
+
 
 
 // =========== Buscar si el alumno ya está registrado en alumnos_inscritos ====
@@ -112,30 +113,6 @@ public function buscar_inscrito() {
   }
 }
 // =========================================================================
-
-
-
-/*
-// ======================= Página inicial, muestra todos los alumnos ==========
-public function index() {
-
-$alumnoModel = new AlumnoModel();
-
-$todosLosAlumnos = new $alumnoModel();
-
-//var_dump($todosLosAlumnos); // Usar solo en modo de desarrollo
-//dd($todosLosAlumnos); // Usar solo en modo de desarrollo
-
-$data = [
-    'alumnos' => $todosLosAlumnos->asObject()->find(),
-]; 
-
-return view ('alumno/index', $data);
-
-}
-// =============================================================================
-*/
-
 
 
 
@@ -428,11 +405,31 @@ public function create() {
             // Si algo falló en cualquier insert, CI4 hace Rollback automático (no guarda nada)
             return redirect()->back()->withInput()->with('error', 'Ocurrió un error al registrar al alumno.');
         } else {
-            // Si todo fue exitoso, los datos ya están distribuidos de forma permanente
-            return redirect()->to('/inscripciones/registro')->with('success', 'Alumno, tutor e historial médico registrados correctamente.');
+
+        // Si todo fue exitoso, los datos ya están distribuidos de forma permanente
+        //return redirect()->to('/inscripciones/registro')->with('success', 'Alumno, tutor e historial médico registrados correctamente.');
+        // Buscar los datos del alumno que acabamos de actualizar
+        $alumno = $alumnoModel->find($idAlumnoGenerado);
+    
+        $curp = $alumno->curp;
+        $id_alumno = $alumno->id_alumno;
+        $nombre_alumno = $alumno->nombre_alumno;
+        $primer_apellido_alumno = $alumno->primer_apellido_alumno;
+        $segundo_apellido_alumno = $alumno->segundo_apellido_alumno;
+        $nombre_completo_alumno = $primer_apellido_alumno.' '.$segundo_apellido_alumno.' '.$nombre_alumno; 
+
+        $data = [
+            'curp' => $curp,
+            'id_alumno' => $id_alumno,
+            'nombre_completo_alumno' => $nombre_completo_alumno
+        ];
+    
+    // Se guarda el mensaje flash en la sesión actual
+    session()->setFlashdata('success', '¡Datos actualizados correctamente!');
+    return view('/alumno/comprobantes_pdf', $data); // Muestra la página de descarga de comprobantes
+
         }
-            
-  
+      
     }
 }
 // =========================================================================
@@ -487,7 +484,7 @@ helper('funciones');
             'calle_num_dom'            => $this->request->getPost('calle_num_dom'),
             'entre_calle_1'            => $this->request->getPost('entre_calle_1'),
             'entre_calle_2'            => $this->request->getPost('entre_calle_2'),
-            'cp'            => $this->request->getPost('cp'),
+            'cp'                        => $this->request->getPost('cp'),
             'referencia_dom'            => $this->request->getPost('referencia_dom'),
             'telefono_1'            => $this->request->getPost('telefono_1'),
             'telefono_2'            => $this->request->getPost('telefono_2'),
@@ -644,8 +641,26 @@ helper('funciones');
     if ($db->transStatus() === false) {
         return redirect()->back()->withInput()->with('error', 'Ocurrió un error al actualizar los datos. No se guardaron cambios.');
     }
+        // Buscar los datos del alumno que acabamos de actualizar
+        $alumno = $alumnoModel->find($id_alumno);
+    
+        $curp = $alumno->curp;
+        $nombre_alumno = $alumno->nombre_alumno;
+        $primer_apellido_alumno = $alumno->primer_apellido_alumno;
+        $segundo_apellido_alumno = $alumno->segundo_apellido_alumno;
+        $nombre_completo_alumno = $primer_apellido_alumno.' '.$segundo_apellido_alumno.' '.$nombre_alumno; 
 
-    return redirect()->to('/inscripciones/registro')->with('success', '¡Datos actualizados correctamente!');
+        $data = [
+            'curp' => $curp,
+            'id_alumno' => $id_alumno,
+            'nombre_completo_alumno' => $nombre_completo_alumno
+        ];
+    
+    // Se guarda el mensaje flash en la sesión actual
+    session()->setFlashdata('success', '¡Datos actualizados correctamente!');
+    return view('/alumno/comprobantes_pdf', $data); // Muestra la página de descarga de comprobantes
+
+    //return redirect()->to('/inscripciones/registro')->with('success', '¡Datos actualizados correctamente!');
   
     }
 }

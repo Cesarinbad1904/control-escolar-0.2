@@ -33,6 +33,13 @@ $routes->group('inscripciones', ['namespace'=>'\App\Controllers\inscripciones'],
 });
 
 
+// ========== Rutas públicas para Consulta de Padres de Familia ===============
+$routes->group('consulta', ['namespace' => 'App\Controllers\Consulta'], static function ($routes) {
+    $routes->get('calificaciones', 'CalificacionesController::index');
+    $routes->post('calificaciones/buscar', 'CalificacionesController::buscar');
+});
+
+
 
 //Rutas públicas de acceso para Dirección Escolar
 $routes->group('direccion', ['namespace' => 'App\Controllers\Direccion'], static function ($routes) {
@@ -136,10 +143,14 @@ $routes->group('docentes', ['namespace' => 'App\Controllers\Docentes',
     $routes->get('mi-grupo', 'AlumnosController::miGrupo');
     $routes->get('mi-grupo/ver/(:num)', 'AlumnosController::ver/$1'); 
 
+     // Nueva ruta: Generador de Listas Personalizadas
+    $routes->get('listas', 'AlumnosController::generadorListas');
+
     // Módulo de Calificaciones
     $routes->get('calificaciones', 'CalificacionesController::index');
     $routes->post('calificaciones/guardar', 'CalificacionesController::guardar');
     $routes->get('calificaciones/concentrado', 'CalificacionesController::concentrado');
+  
 
     // Perfil del Docente (Expediente y Cambio de Contraseña)
     $routes->get('mi-perfil', 'PerfilController::index');

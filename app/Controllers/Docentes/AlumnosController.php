@@ -173,4 +173,63 @@ class AlumnosController extends BaseController
         return view('docentes/alumnos/ver', $data);
     }
 
+
+    
+
+        public function generadorListas()
+    {
+        $db      = \Config\Database::connect();
+        $session = session();
+
+        $grado = $session->get('docente_grado');
+        $grupo = $session->get('docente_grupo');
+
+        $escuela = $db->table('escuela')->select('nombre, cct, turno, ciclo_escolar')->get()->getRow();
+
+        // Consultar alumnos activos del grupo del docente con datos de contacto, domicilio y tutor
+        $alumnos = $db->table('alumnos_inscritos a')
+            ->select([
+                'a.id_alumno',
+                'a.curp',
+                'a.nombre_alumno',
+                'a.primer_apellido_alumno',
+                'a.segundo_apellido_alumno',
+                'a.telefono_1',
+                'a.telefono_2',
+                'a.telefono_emer',
+                'a.calle_num_dom',
+                'a.colonia_dom',
+                'a.localidad_dom',
+                'a.municipio_dom',
+                'a.cp',
+                't.nombre_tutor',
+                't.primer_apellido_tutor',
+                't.segundo_apellido_tutor',
+                't.parentesco_tutor',
+            ])
+            ->join('tutores t', 't.id_alumno = a.id_alumno', 'left')
+            ->where('a.grado', $grado)
+            ->where('a.grupo', $grupo)
+            ->groupStart()
+                ->where('a.mov_f IS NULL')
+                ->orWhere('a.mov_f !=', 'B')
+            ->groupEnd()
+            ->orderBy('a.primer_apellido_alumno', 'ASC')
+            ->orderBy('a.segundo_apellido_alumno', 'ASC')
+            ->orderBy('a.nombre_alumno', 'ASC')
+            ->get()
+            ->getResult();
+
+        $data = [
+            'titulo'  => 'Generador de Listas de Grupo',
+            'escuela' => $escuela,
+            'grado'   => $grado,
+            'grupo'   => $grupo,
+            'alumnos' => $alumnos,
+        ];
+
+        return view('docentes/alumnos/listas', $data);
+    }
+
+
 }

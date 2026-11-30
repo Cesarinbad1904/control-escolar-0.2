@@ -80,24 +80,24 @@
         <!-- Menú Lateral (Sidebar) -->
         <aside class="drawer-side z-30 print:hidden">
             <label for="drawer-docente" aria-label="cerrar menú" class="drawer-overlay"></label>
-            <div class="menu p-4 w-64 min-h-full bg-base-100 border-r border-base-200 text-base-content flex flex-col justify-between">
+            <div class="menu p-4 w-64 min-h-full bg-neutral-800  border-r border-base-200 text-base-content flex flex-col justify-between">
                 
                 <div>
                     <!-- Identidad del Módulo -->
                     <div class="flex items-center gap-3 px-2 py-3 mb-4 border-b border-base-200">
-                        <div class="p-2 bg-primary text-primary-content rounded-lg">
+                        <div class="p-2 bg-primary text-neutral-content rounded-lg">
                             <svg xmlns="http://w3.org" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                             </svg>
                         </div>
                         <div>
-                            <p class="font-bold text-sm leading-tight">Control Escolar</p>
-                            <p class="text-xs text-primary font-semibold">Espacio Docente</p>
+                            <p class="font-bold text-sm text-neutral-content leading-tight">Control Escolar</p>
+                            <p class="text-xs text-neutral-content font-semibold">Espacio Docente</p>
                         </div>
                     </div>
 
                     <!-- Enlaces de Navegación -->
-                    <ul class="bg-neutral text-neutral-content space-y-1 font-medium text-sm">
+                    <ul class="bg-neutral-800 text-neutral-content space-y-1 font-medium text-sm">
                         <li>
                             <a href="<?= base_url('docentes/panel') ?>" class="<?= uri_string() === 'docentes/panel' ? 'active' : '' ?>">
                                 <svg xmlns="http://w3.org" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -106,6 +106,7 @@
                                 Inicio / Mi Panel
                             </a>
                         </li>
+                        
                         <li>
                             <a href="<?= base_url('docentes/mi-grupo') ?>" class="<?= uri_string() === 'docentes/mi-grupo' ? 'active' : '' ?>">
                                 <svg xmlns="http://w3.org" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -114,6 +115,19 @@
                                 Lista de Mi Grupo
                             </a>
                         </li>
+
+                        <li>
+                            <a href="<?= base_url('docentes/listas') ?>" class="<?= uri_string() === 'docentes/listas' ? 'active' : '' ?>">
+                                        <!-- Heroicon: clipboard-document-list (outline) -->
+                            <svg xmlns="http://w3.org" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z" />
+                            </svg>
+                                Generar listas
+                            </a>
+                        </li>
+                                      
+
+
                         <li>
                             <a href="<?= base_url('docentes/calificaciones') ?>" class="<?= strpos(uri_string(), 'docentes/calificaciones') !== false ? 'active' : '' ?>">
                                 <svg xmlns="http://w3.org" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -128,7 +142,7 @@
                                 <svg xmlns="http://w3.org" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                                 </svg>
-                                Concentrado del ciclo escolar
+                                Concentrado de calificaciones
                             </a>
                         </li>
 
@@ -145,15 +159,15 @@
                 </div>
 
                 <!-- Pie del Sidebar -->
-                <div class="pt-4 border-t border-base-200 text-xs text-base-content/50 px-2">
-                    <p>Grupo Asignado: <strong class="text-base-content"><?= esc(session()->get('docente_grado')) ?>° "<?= esc(session()->get('docente_grupo')) ?>"</strong></p>
+                <div class="pt-4 border-t border-base-200 text-xs text-neutral-content/50 px-2">
+                    <p>Grupo Asignado: <strong class="text-neutral-content"><?= esc(session()->get('docente_grado')) ?>° "<?= esc(session()->get('docente_grupo')) ?>"</strong></p>
                 </div>
             </div>
         </aside>
     </div>
 
 
-    <script>
+ <script>
     const TEMA_CLARO  = 'light'; // Puedes usar 'corporate' en Dirección y 'emerald' en Docentes
     const TEMA_OSCURO = 'dark';  // Otras opciones oscuras de DaisyUI: 'dim', 'night', 'dracula'
 
@@ -173,6 +187,6 @@
     }
 </script>
 
-
+<?= $this->renderSection('scripts') ?>
 </body>
 </html>

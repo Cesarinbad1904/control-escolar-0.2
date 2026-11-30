@@ -1,6 +1,6 @@
-<?= $this->extend('layouts/main_layout') ?>
+<?= $this->extend('layouts/padres_layout') ?>
 
-<?= $this->section('contenido') ?>
+<?= $this->section('content') ?>
 
 <?= view('partials/_form-error'); ?>
 

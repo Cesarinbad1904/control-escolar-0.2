@@ -82,7 +82,7 @@ class AlumnosController extends BaseController
 
     
 
-    public function registrarMovimiento()
+        public function registrarMovimiento()
     {
         $rules = [
             'id_alumno'        => 'required|is_natural_no_zero',
@@ -104,8 +104,8 @@ class AlumnosController extends BaseController
             return redirect()->back()->with('error', 'El alumno seleccionado no existe.');
         }
 
-        // Preparamos los campos exactos según tu migración
         $datosActualizar = [];
+        $movFinalTutor   = null; // Valor de mov_f que se reflejará en la tabla tutores
 
         if ($tipo === 'A') {
             // Movimiento de ALTA
@@ -115,14 +115,16 @@ class AlumnosController extends BaseController
                 'mov_f'      => null, // Si estaba dado de baja, vuelve a estar activo
                 'fecha_baja' => null,
             ];
-            $mensaje = 'Movimiento de ALTA registrado correctamente.';
+            $movFinalTutor = null;
+            $mensaje       = 'Movimiento de ALTA registrado correctamente.';
         } elseif ($tipo === 'B') {
             // Movimiento de BAJA
             $datosActualizar = [
-                'mov_f'      => 'B',
+                'mov_f'      => 'B', // Nota: cámbialo a 1 si tu columna mov_f es numérica
                 'fecha_baja' => $fecha,
             ];
-            $mensaje = 'Movimiento de BAJA registrado correctamente.';
+            $movFinalTutor = 'B'; // Mismo valor en tutores para que coincidan las estadísticas
+            $mensaje       = 'Movimiento de BAJA registrado correctamente.';
         } elseif ($tipo === 'REACTIVAR') {
             // Quitar baja y volver a Inscripción normal
             $datosActualizar = [
@@ -130,15 +132,31 @@ class AlumnosController extends BaseController
                 'mov_f'      => null,
                 'fecha_baja' => null,
             ];
-            $mensaje = 'El alumno ha sido reactivado como Inscripción vigente.';
+            $movFinalTutor = null;
+            $mensaje       = 'El alumno ha sido reactivado como Inscripción vigente.';
         }
 
-        // Asegúrate de tener mov_i, mov_f, fecha_alta, fecha_baja en $allowedFields de AlumnoModel
+        // Iniciamos transacción para garantizar que ambas tablas se actualicen juntas
+        $db = \Config\Database::connect();
+        $db->transStart();
+
+        // 1. Actualizar movimiento en alumnos_inscritos
+        // (Asegúrate de tener mov_i, mov_f, fecha_alta, fecha_baja en $allowedFields de AlumnoModel)
         $alumnoModel->update($idAlumno, $datosActualizar);
+
+        // 2. Sincronizar el campo mov_f en la tabla tutores usando la llave foránea id_alumno
+        $db->table('tutores')
+            ->where('id_alumno', $idAlumno)
+            ->update(['mov_f' => $movFinalTutor]);
+
+        $db->transComplete();
+
+        if ($db->transStatus() === false) {
+            return redirect()->back()->with('error', 'Ocurrió un error al registrar el movimiento en el expediente y tutores.');
+        }
 
         return redirect()->to(site_url('direccion/alumnos'))->with('success', $mensaje);
     }
-
 
 
 

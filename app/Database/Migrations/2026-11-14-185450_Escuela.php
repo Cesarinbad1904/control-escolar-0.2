@@ -100,7 +100,8 @@ class Escuela extends Migration
                 'fecha_referencia' => [ // Fecha de comparación para la edad (normalmente el 1° de septiembre)
                     'type'    => 'DATE',
                     'null'    => FALSE,
-                    'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP'), // Captura la fecha actual automáticamente
+                    'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP'), // Captura la fecha actual automáticamente (MariaDB)
+                    //'default' => new \CodeIgniter\Database\RawSql('(CURRENT_DATE)'), // Solo para MySQL 
                 ], 
 
 

@@ -52,7 +52,7 @@
                         </span>
                     </div>
                     <p class="text-xs sm:text-sm text-base-content/70 mt-1">
-                        Selecciona el periodo de evaluación e ingresa calificaciones enteras del <strong>5 al 10</strong>.
+                        Selecciona el periodo de evaluación e ingresa los valores en cada campo formativo.
                     </p>
                 </div>
 
