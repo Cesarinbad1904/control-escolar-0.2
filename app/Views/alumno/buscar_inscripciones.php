@@ -1,24 +1,30 @@
 <?= $this->extend('layouts/padres_layout') ?>
 
 <?= $this->section('content') ?>
-<div class="flex items-center justify-center min-h-[calc(100vh-8rem)]">
+<div class="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)] px-4 py-6">
+    
+    <!-- Título principal sugerido -->
+    <header class="text-center max-w-2xl mb-6">
+        <div class="badge badge-primary badge-outline font-medium mb-3">
+            Portal de Trámites Escolares
+        </div>
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-base-content">
+            Registro, actualización y descarga de comprobantes
+        </h1>
+    </header>
+
+    <!-- Tarjeta del formulario -->
     <div class="card w-full max-w-md bg-base-100 shadow-xl border border-base-300">
         <div class="card-body">
             <div class="text-center mb-4">
-                <h1 class="text-2xl font-bold text-primary">Inscripciones y reinscripciones</h1>
+                <!-- Se ajusta a h2 para mantener una jerarquía semántica correcta (SEO y accesibilidad) -->
+                <h2 class="text-xl font-bold text-primary">Inscripciones y reinscripciones</h2>
                 <p class="text-sm text-base-content/70 mt-1">
                   Capture los 18 caracteres de la CURP del alumno tal como figuran en su constancia oficial (sin espacios).
                 </p>
             </div>
 
-            <?php if (session()->getFlashdata('error')): ?>
-                <div role="alert" class="alert alert-error text-sm mb-4">
-                    <svg xmlns="http://w3.org" class="h-5 w-5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span><?= esc(session()->getFlashdata('error')) ?></span>
-                </div>
-            <?php endif; ?>
+
 
             <form action="<?= base_url('inscripciones/buscar_inscrito') ?>" method="POST" class="space-y-4" data-parsley-validate>
                 <?= csrf_field() ?>

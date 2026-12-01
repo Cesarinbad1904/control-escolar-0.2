@@ -735,5 +735,217 @@ helper('funciones');
     }
   }
 
+  
+      /**
+     * Vista principal del Libro de Inscripción
+     */
+    public function libroInscripcion()
+    {
+        $grado = $this->request->getGet('grado');
+        $grupo = $this->request->getGet('grupo');
+
+        $datos = $this->obtenerDatosLibro($grado, $grupo);
+
+        return view('direccion/alumnos/libro_inscripcion', [
+            'titulo'          => 'Libro de Inscripción',
+            'alumnos'         => $datos['alumnos'],
+            'resumen'         => $datos['resumen'],
+            'escuela'         => $datos['escuela'],
+            'fechaReferencia' => $datos['fechaReferencia'],
+            'gradoSeleccionado' => $grado,
+            'grupoSeleccionado' => $grupo,
+            'gradosDisponibles' => $datos['gradosDisponibles'],
+            'gruposDisponibles' => $datos['gruposDisponibles'],
+        ]);
+    }
+
+    /**
+     * Descarga directa en formato CSV compatible con Excel
+     */
+    public function exportarLibroCsv()
+    {
+        $grado = $this->request->getGet('grado');
+        $grupo = $this->request->getGet('grupo');
+
+        $datos = $this->obtenerDatosLibro($grado, $grupo);
+        $alumnos = $datos['alumnos'];
+
+        $sufijo = ($grado ? "_G{$grado}" : '_Todos') . ($grupo ? "_{$grupo}" : '');
+        $nombreArchivo = 'Libro_Inscripcion' . $sufijo . '_' . date('Ymd') . '.csv';
+
+        // Encabezados HTTP para descarga
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $nombreArchivo . '"');
+
+        $output = fopen('php://output', 'w');
+
+        // BOM para que Excel reconozca acentos y Ñ correctamente
+        fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
+
+        // Encabezados de columnas exactos de tu tabla
+        fputcsv($output, [
+            'No',
+            'Grado',
+            'Nombre',
+            'CURP',
+            'Años',
+            'Meses',
+            'Días',
+            'Sexo',
+            'Grupo',
+            'Tutor',
+            'Colonia',
+            'Calle y Núm.',
+            'Localidad',
+            'Municipio',
+            'CP',
+            'Teléfono'
+        ]);
+
+        foreach ($alumnos as $index => $al) {
+            fputcsv($output, [
+                $index + 1,
+                $al->grado,
+                $al->nombre_completo,
+                $al->curp,
+                $al->edad_anios,
+                $al->edad_meses,
+                $al->edad_dias,
+                $al->sexo_alumno,
+                $al->grupo,
+                $al->tutor_completo,
+                $al->colonia_dom,
+                $al->calle_num_dom,
+                $al->localidad_dom,
+                $al->municipio_dom,
+                $al->cp,
+                $al->telefono_1 ?: $al->telefono_emer
+            ]);
+        }
+
+        fclose($output);
+        exit;
+    }
+
+
+    /**
+     * Lógica centralizada para consultar alumnos activos, unir tutores,
+     * calcular edad exacta y generar el resumen estadístico.
+     */
+    private function obtenerDatosLibro(?string $grado = null, ?string $grupo = null): array
+    {
+        $alumnoModel  = new \App\Models\AlumnoModel();
+        $escuelaModel = new \App\Models\EscuelaModel();
+
+        $escuela = $escuelaModel->first();
+        $fechaRefStr = (!empty($escuela->fecha_referencia)) ? $escuela->fecha_referencia : date('Y-m-d');
+        $fechaRef = new \DateTime($fechaRefStr);
+
+        // Obtener grados y grupos distintos de alumnos activos para los selectores
+        $gradosDisponibles = $alumnoModel->select('grado')
+            ->where('fecha_baja IS NULL')
+            ->where('grado !=', '')
+            ->distinct()
+            ->orderBy('grado', 'ASC')
+            ->findColumn('grado') ?? [];
+
+        $gruposDisponibles = $alumnoModel->select('grupo')
+            ->where('fecha_baja IS NULL')
+            ->where('grupo !=', '')
+            ->distinct()
+            ->orderBy('grupo', 'ASC')
+            ->findColumn('grupo') ?? [];
+
+        // Consulta principal con LEFT JOIN a tutores
+        $builder = $alumnoModel->select('
+                alumnos_inscritos.*,
+                tutores.primer_apellido_tutor,
+                tutores.segundo_apellido_tutor,
+                tutores.nombre_tutor
+            ')
+            ->join('tutores', 'tutores.id_alumno = alumnos_inscritos.id_alumno', 'left')
+            ->where('alumnos_inscritos.fecha_baja IS NULL');
+
+        if (!empty($grado)) {
+            $builder->where('alumnos_inscritos.grado', $grado);
+        }
+        if (!empty($grupo)) {
+            $builder->where('alumnos_inscritos.grupo', $grupo);
+        }
+
+        // Ordenar por grado, grupo y apellidos alfabéticamente
+        $builder->orderBy('alumnos_inscritos.grado', 'ASC')
+                ->orderBy('alumnos_inscritos.grupo', 'ASC')
+                ->orderBy('alumnos_inscritos.primer_apellido_alumno', 'ASC')
+                ->orderBy('alumnos_inscritos.segundo_apellido_alumno', 'ASC')
+                ->orderBy('alumnos_inscritos.nombre_alumno', 'ASC');
+
+        $alumnos = $builder->findAll();
+
+        // Contadores para tarjetas superiores
+        $totalActivos = count($alumnos);
+        $hombres = 0;
+        $mujeres = 0;
+        $porGrado = [];
+
+        foreach ($alumnos as $al) {
+            // Formatear nombres completos (Apellidos + Nombre)
+            $al->nombre_completo = trim("{$al->primer_apellido_alumno} {$al->segundo_apellido_alumno} {$al->nombre_alumno}");
+            $al->tutor_completo  = trim("{$al->primer_apellido_tutor} {$al->segundo_apellido_tutor} {$al->nombre_tutor}");
+
+            
+            // Conteo por sexo (soporta HOMBRE/MUJER, H/M y MASCULINO/FEMENINO)
+            $sexo = strtoupper(trim($al->sexo_alumno ?? ''));
+            if (in_array($sexo, ['H', 'HOMBRE', 'MASCULINO'])) {
+                $hombres++;
+                $al->sexo_corto = 'H';
+            } elseif (in_array($sexo, ['M', 'MUJER', 'FEMENINO'])) {
+                $mujeres++;
+                $al->sexo_corto = 'M';
+            } else {
+                $al->sexo_corto = $sexo;
+            }
+
+
+            // Conteo por grado
+            $g = $al->grado ?: 'S/G';
+            $porGrado[$g] = ($porGrado[$g] ?? 0) + 1;
+
+            // Cálculo exacto de Años, Meses y Días a la fecha de referencia
+            if (!empty($al->fec_nac_alumno)) {
+                try {
+                    $nac = new \DateTime($al->fec_nac_alumno);
+                    $diff = $nac->diff($fechaRef);
+                    $al->edad_anios = $diff->y;
+                    $al->edad_meses = $diff->m;
+                    $al->edad_dias  = $diff->d;
+                } catch (\Exception $e) {
+                    $al->edad_anios = '-';
+                    $al->edad_meses = '-';
+                    $al->edad_dias  = '-';
+                }
+            } else {
+                $al->edad_anios = '-';
+                $al->edad_meses = '-';
+                $al->edad_dias  = '-';
+            }
+        }
+
+        return [
+            'alumnos'           => $alumnos,
+            'escuela'           => $escuela,
+            'fechaReferencia'   => $fechaRefStr,
+            'gradosDisponibles' => $gradosDisponibles,
+            'gruposDisponibles' => $gruposDisponibles,
+            'resumen'           => [
+                'total'    => $totalActivos,
+                'hombres'  => $hombres,
+                'mujeres'  => $mujeres,
+                'porGrado' => $porGrado,
+            ],
+        ];
+    }
+
+
 
 }

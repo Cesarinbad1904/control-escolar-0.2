@@ -74,6 +74,11 @@ $routes->get('panel', 'DashboardController::index'); // Dashboard
     // Estadística por edades (Formato estadístico)
     $routes->get('alumnos/estadistica-edades', 'AlumnosController::estadisticaEdades');
 
+    // Libro de Inscripción y exportación CSV
+    $routes->get('alumnos/libro-inscripcion', 'AlumnosController::libroInscripcion');
+    $routes->get('alumnos/libro-inscripcion/exportar', 'AlumnosController::exportarLibroCsv');
+
+
    
     // Módulo de Tutores
     $routes->get('tutores', 'TutoresController::index');
