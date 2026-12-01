@@ -71,7 +71,7 @@
                 <?php if (!empty($filtros['q']) || !empty($filtros['grado']) || !empty($filtros['grupo']) || !empty($filtros['estatus'])): ?>
                     <a href="<?= site_url('direccion/alumnos') ?>" class="btn btn-ghost btn-sm">Limpiar</a>
                 <?php endif; ?>
-                <a href="<?= site_url('inscripciones') ?>" class="btn btn-success btn-sm text-white">+ Nueva Inscripción</a>
+                <a href="<?= site_url('direccion/alumnos-base/nuevo') ?>" class="btn btn-success btn-sm text-white">+ Nueva Inscripción</a>
             </div>
         </form>
     </div>
@@ -90,6 +90,7 @@
                         <th class="text-center">Movimiento</th>
                         <th class="text-center">Último mov</th>
                         <th class="text-center">Cons. Cal.</th>
+                        <th class="text-center">Cons. Ins.</th>
                         <th class="text-center">FI</th>
                         <th class="text-center">HM</th>
                         <th class="text-center">Edición</th>
@@ -161,7 +162,16 @@
                                 <!-- Badge de constancia de calificaciones -->
                                    <a href="<?= site_url('direccion/constancias/calificaciones/' . $alumno->id_alumno) ?>"
                                         class="btn btn-xs btn-outline btn-neutral gap-1" >
-                                            📄 Cons Cal.
+                                            📄 C Cal.
+                                   </a>
+                                </td>
+
+
+                                <td class="text-center">
+                                <!-- Badge de constancia de inscripciones -->
+                                   <a href="<?= site_url('direccion/constancias/inscripcion/' . $alumno->id_alumno) ?>"
+                                        class="btn btn-xs btn-outline btn-accent gap-1" >
+                                            📄 C Ins.
                                    </a>
                                 </td>
 
@@ -171,7 +181,7 @@
                                         <a href="<?= site_url('pdf/ficha_inscripcion/' . $alumno->curp) ?>"
                                         class="btn btn-xs btn-outline btn-success gap-1"
                                         title="Descargar Ficha de Inscripción en PDF">
-                                            📄 Ficha Ins.
+                                            📄 F Ins.
                                         </a>
                                     </td>
 
@@ -180,13 +190,13 @@
                                         <a href="<?= site_url('pdf/historial_medico/' . $alumno->curp) ?>"
                                         class="btn btn-xs btn-outline btn-error gap-1"
                                         title="Descargar Historial Médico en PDF">
-                                            🩺 H. Médico
+                                            🩺 H. Méd
                                         </a>
                                     </td>
 
                                     <!-- Nueva Columna: Edición completa -->
                                     <td class="text-center print:hidden">
-                                        <a href="<?= site_url('inscripciones/edit/' . $alumno->id_alumno) ?>"
+                                        <a href="<?= site_url('direccion/alumnos/edit/' . $alumno->id_alumno) ?>"
                                         class="btn btn-xs btn-outline btn-neutral gap-1"
                                         title="Edición completa">
                                             Editar
@@ -242,7 +252,7 @@
                         <?php endforeach; ?>
                     <?php else: ?>
                         <tr>
-                            <td colspan="12" class="text-center py-8 text-base-content/60">
+                            <td colspan="13" class="text-center py-8 text-base-content/60">
                                 No se encontraron alumnos con los filtros seleccionados.
                             </td>
                         </tr>

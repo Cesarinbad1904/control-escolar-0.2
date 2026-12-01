@@ -18,7 +18,7 @@ $routes->post('pdf/historial_medico', 'PdfController::generarhm'); // Generar hi
 $routes->get('api/localidades/(:segment)', 'LocalidadesController::getByMunicipio/$1');
 
 
-// Grupo de rutas para inscripciones 
+// Grupo de rutas públicas para inscripciones 
 $routes->group('inscripciones', ['namespace'=>'\App\Controllers\inscripciones'], function ($routes) {
 
     $routes->get('registro', 'RegistroController::index'); // Mostrar el formulario para búsqueda de CURP
@@ -31,6 +31,8 @@ $routes->group('inscripciones', ['namespace'=>'\App\Controllers\inscripciones'],
     $routes->post('create', 'RegistroController::create'); // Crear un nuevo alumno 
 
 });
+
+
 
 
 // ========== Rutas públicas para Consulta de Padres de Familia ===============
@@ -65,6 +67,9 @@ $routes->get('panel', 'DashboardController::index'); // Dashboard
     $routes->post('alumnos/grado-grupo', 'AlumnosController::actualizarGradoGrupo');
     $routes->post('alumnos/eliminar', 'AlumnosController::eliminar');
     $routes->get('alumnos/constancia-ins/(:num)', 'AlumnosController::constIns/$1');
+
+    $routes->get('alumnos/edit/(:num)', 'AlumnosController::edit/$1'); // Ruta GET: recibe el ID en la URL (ej. /edit/15 o /inscripciones/edit/15)
+    $routes->post('alumnos/update/(:num)', 'AlumnosController::update/$1'); // Actualizar alumno (post)
 
     // Estadística por edades (Formato estadístico)
     $routes->get('alumnos/estadistica-edades', 'AlumnosController::estadisticaEdades');
@@ -126,6 +131,7 @@ $routes->get('panel', 'DashboardController::index'); // Dashboard
     // ==============  Constancias ===============
     // Vista o endpoint para generar la constancia por ID del alumno
     $routes->get('constancias/calificaciones/(:num)', 'ConstanciaController::calificaciones/$1');
+    $routes->get('constancias/inscripcion/(:num)', 'ConstanciaController::inscripcion/$1');
   
 });
 

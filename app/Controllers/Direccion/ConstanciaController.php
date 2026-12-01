@@ -67,7 +67,69 @@ class ConstanciaController extends BaseController
             'fechaPie'    => date('Y/m/d') . '<br>' . date('H:i:s'),
         ]);
     }
-    
+
+
+
+    public function inscripcion(int $idAlumno)
+    {
+        $escuelaModel      = new EscuelaModel();
+        $alumnoModel       = new AlumnoModel();
+        $calificacionModel = new CalificacionModel();
+
+        // 1. Obtener datos de la escuela (primer registro)
+        $escuela = $escuelaModel->first();
+
+        // 2. Obtener datos del alumno
+        $alumno = $alumnoModel->find($idAlumno);
+        if (!$alumno) {
+            return redirect()->back()->with('error', 'No se encontró el alumno solicitado.');
+        }
+
+        // 3. Obtener calificaciones del alumno
+        $calif = $calificacionModel->where('id_alumno', $idAlumno)->first();
+        if (!$calif) {
+            return redirect()->back()->with('error', 'El alumno aún no tiene registro de calificaciones.');
+        }
+
+        // 4. Determinar trimestres evaluados (al menos una calificación > 5)
+        $p1Evaluado = max((float)$calif->asig_101, (float)$calif->asig_102, (float)$calif->asig_103, (float)$calif->asig_104) > 5;
+        $p2Evaluado = max((float)$calif->asig_201, (float)$calif->asig_202, (float)$calif->asig_203, (float)$calif->asig_204) > 5;
+        $p3Evaluado = max((float)$calif->asig_301, (float)$calif->asig_302, (float)$calif->asig_303, (float)$calif->asig_304) > 5;
+
+        // 5. Calcular promedio final por campo formativo solo si los 3 periodos están evaluados
+        $promedios = null;
+        if ($p1Evaluado && $p2Evaluado && $p3Evaluado) {
+            $promedios = [
+                'lenguajes' => round(((float)$calif->asig_101 + (float)$calif->asig_201 + (float)$calif->asig_301) / 3, 1),
+                'saberes'   => round(((float)$calif->asig_102 + (float)$calif->asig_202 + (float)$calif->asig_302) / 3, 1),
+                'etica'     => round(((float)$calif->asig_103 + (float)$calif->asig_203 + (float)$calif->asig_303) / 3, 1),
+                'humano'    => round(((float)$calif->asig_104 + (float)$calif->asig_204 + (float)$calif->asig_304) / 3, 1),
+            ];
+        }
+
+        // 6. Rutas configurables de imágenes (cambia aquí los nombres de tus archivos en public/assets/img/)
+        $logos = [
+            'izq' => base_url('assets/img/logo_gobierno_edomex.png'),
+            'der' => base_url('assets/img/logo_poder_servir.png'),
+        ];
+
+        return view('direccion/constancia_inscripcion', [
+            'escuela'     => $escuela,
+            'alumno'      => $alumno,
+            'calif'       => $calif,
+            'p1Evaluado'  => $p1Evaluado,
+            'p2Evaluado'  => $p2Evaluado,
+            'p3Evaluado'  => $p3Evaluado,
+            'promedios'   => $promedios,
+            'logos'       => $logos,
+            'gradoTexto'  => $this->gradoEnTexto((int)$alumno->grado),
+            'fechaTexto'  => $this->fechaEnLetras(),
+            'fechaHeader' => $this->fechaEncabezado(),
+            'fechaPie'    => date('Y/m/d') . '<br>' . date('H:i:s'),
+        ]);
+    }
+
+
 
     private function gradoEnTexto(int $grado): string
     {
