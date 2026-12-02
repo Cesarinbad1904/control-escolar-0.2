@@ -19,7 +19,7 @@ $routes->get('api/localidades/(:segment)', 'LocalidadesController::getByMunicipi
 
 
 // Grupo de rutas públicas para inscripciones 
-$routes->group('inscripciones', ['namespace'=>'\App\Controllers\inscripciones'], function ($routes) {
+$routes->group('inscripciones', ['namespace'=>'\App\Controllers\Inscripciones'], function ($routes) {
 
     $routes->get('registro', 'RegistroController::index'); // Mostrar el formulario para búsqueda de CURP
     $routes->post('buscar_inscrito', 'RegistroController::buscar_inscrito'); 

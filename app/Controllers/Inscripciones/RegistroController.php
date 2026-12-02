@@ -128,7 +128,7 @@ public function edit($id = null) {
     $id = strtoupper(trim((string) $id));
 
     if (!$id) {
-        return redirect()->to('/alumno')->with('error', 'ID no proporcionado');
+        return redirect()->to('/inscripciones/registro')->with('error', 'ID no proporcionado');
     }
 
 // Instanciar los tres modelos necesarios
@@ -141,7 +141,7 @@ public function edit($id = null) {
     
 // Validar si el alumno existe antes de continuar
     if (!$alumno) {
-        return redirect()->to('/alumno')->with('error', 'Alumno no encontrado');
+        return redirect()->to('/inscripciones/registro')->with('error', 'Alumno no encontrado');
     }
 
 
@@ -442,7 +442,7 @@ public function update($id_alumno = null) {
 helper('funciones');
 
     if (!$id_alumno) {
-        return redirect()->to('/alumno')->with('error', 'ID no válido');
+        return redirect()->to('/inscripciones/registro')->with('error', 'ID no válido');
     }
 
 // Instanciar los tres modelos necesarios
@@ -453,7 +453,7 @@ helper('funciones');
 
 // Verificar que el alumno realmente exista
     if (!$alumnoModel->find($id_alumno)) {
-        return redirect()->to('/alumno')->with('error', 'Alumno no encontrado.');
+        return redirect()->to('/inscripciones/registro')->with('error', 'Alumno no encontrado.');
     }
 
 

@@ -7,7 +7,7 @@ use CodeIgniter\Model;
 class PagosModel extends Model
 {
     protected $table            = 'pagos';
-    protected $primaryKey       = 'id';
+    protected $primaryKey       = 'id_pago';
     protected $useAutoIncrement = true;
     protected $returnType       = 'object'; // en lugar de array
     protected $useSoftDeletes   = false;

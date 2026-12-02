@@ -665,7 +665,7 @@
                             <label class="label" for="estatura"><span class="label-text font-semibold text-xs"><span class="text-error">*</span> ESTATURA (CM)</span></label>
                             <input class="input input-bordered input-sm h-10" type="number" id="estatura" name="estatura" value="<?= esc($medico->estatura) ?>" 
                                 required
-                                data-parsley-range=""
+                                data-parsley-range="[100, 165]"
                                 data-parsley-range-message="El valor debe estar entre 100 y 165."
                                 data-parsley-trigger="keyup" />
                         </div>
@@ -674,7 +674,7 @@
                             <label class="label" for="peso"><span class="label-text font-semibold text-xs"><span class="text-error">*</span> PESO (KG)</span></label>
                             <input class="input input-bordered input-sm h-10" type="number" id="peso" name="peso" value="<?= esc($medico->peso) ?>"
                                 required
-                                data-parsley-range=""
+                                data-parsley-range="[15, 65]"
                                 data-parsley-range-message="El valor debe estar entre 15 y 65."
                                 data-parsley-trigger="keyup" />
                         </div>
@@ -683,7 +683,7 @@
                             <label class="label" for="talla_zapato"><span class="label-text font-semibold text-xs"><span class="text-error">*</span> TALLA ZAPATO (CM)</span></label>
                             <input class="input input-bordered input-sm h-10" type="number" min="18" max="25" step="1" id="talla_zapato" name="talla_zapato" value="<?= esc($medico->talla_zapato) ?>"
                                 required
-                                data-parsley-range=""
+                                data-parsley-range="[18, 25]"
                                 data-parsley-range-message="El valor debe estar entre 18 y 25."
                                 data-parsley-trigger="keyup" />
                         </div>

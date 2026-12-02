@@ -83,7 +83,7 @@
                     <tbody>
                         <?php if (empty($docentes)): ?>
                             <tr>
-                                <td colspan="7" class="text-center py-8 text-base-content/60">
+                                <td colspan="8" class="text-center py-8 text-base-content/60">
                                     No se encontraron docentes registrados.
                                 </td>
                             </tr>

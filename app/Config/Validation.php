@@ -667,14 +667,14 @@ class Validation extends BaseConfig
             'rules' => [
                 'required',
                 'integer',                     // Garantiza que sea un número entero (sin decimales)
-                'greater_than_equal_to[15]',  // Límite mínimo: 15 cm
-                'less_than_equal_to[65]',     // Límite máximo: 65 cm
+                'greater_than_equal_to[15]',  // Mayor o igual a: 15 
+                'less_than_equal_to[65]',     // Mnor o igual a: 65 
             ],
             'errors' => [
                 'required'              => 'El campo {field} es obligatorio.',
-                'integer'               => 'La {field} debe ser un número entero (en kilogramos).',
-                'greater_than_equal_to' => 'La {field} mínima permitida es de 15 kg.',
-                'less_than_equal_to'    => 'La {field} máxima permitida es de 65 kg.'
+                'integer'               => 'El campo {field} debe ser un número entero (en kilogramos).',
+                'greater_than_equal_to' => 'El campo {field} debe ser mayor o igual a 15 kg.',
+                'less_than_equal_to'    => 'El campo {field} debe ser menor o igual a 65 kg.'
             ]
         ],
 

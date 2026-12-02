@@ -18,7 +18,7 @@
 <script src="<?= base_url('assets/js/jquery.min.js') ?>"></script>
 <script src="<?= base_url('assets/js/parsley.min.js') ?>"></script>
 <script src="<?= base_url('assets/js/i18n/es.js') ?>"></script>
-<link rel="stylesheet" href="<?= base_url('assets/js/parsley.css') ?>"> 
+<link rel="stylesheet" href="<?= base_url('assets/js/parsley.css') ?>">
 
 <script>
     window.Parsley.setLocale('es');
@@ -40,10 +40,10 @@
 
 </head>
 <body class="bg-base-200 min-h-screen">
-   
+
 <div class="drawer lg:drawer-open">
         <input id="sidebar-drawer" type="checkbox" class="drawer-toggle" />
-        
+
         <!-- Contenido Principal -->
         <div class="drawer-content flex flex-col">
             <!-- Barra Superior Reutilizable -->
