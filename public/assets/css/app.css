@@ -3883,9 +3883,6 @@
       --btn-shadow: 0 0 0 0 oklch(0% 0 0/0);
     }
   }
-  .fill-current {
-    fill: currentcolor;
-  }
   .stroke-current {
     stroke: currentcolor;
   }
