@@ -31,6 +31,7 @@
                     <p class="text-sm text-base-content/70">Control de alumnos habilitados para realizar su inscripción en línea</p>
                 </div>
 
+                <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
                 <div class="flex flex-wrap items-center gap-3">
                     <a href="<?= base_url('direccion/alumnos-base/nuevo') ?>" class="btn btn-primary gap-2">
                         <svg xmlns="http://w3.org" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -39,6 +40,8 @@
                         Autorizar Alumno
                     </a>
                 </div>
+                <?php endif; ?>
+
             </div>
 
             <div class="divider my-2"></div>
@@ -84,8 +87,14 @@
                             <th class="text-center">Grado</th>
                             <th class="text-center">Grupo</th>
                             <th class="text-center">Estatus</th>
+
+                            <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
                             <th class="text-center">Editar</th>
+                            <?php endif; ?>
+
+                            <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
                             <th class="text-center">Eliminar</th>
+                            <?php endif; ?>
                         </tr>
                     </thead>
                     <tbody>
@@ -134,6 +143,7 @@
                                     </td>
 
                                     <!-- Columna Editar -->
+                                    <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
                                     <td class="text-center">
                                         <?php if (!$estaInscrito): ?>
                                             <button 
@@ -152,8 +162,10 @@
                                             </span>
                                         <?php endif; ?>
                                     </td>
+                                    <?php endif; ?>
 
                                     <!-- Columna Eliminar -->
+                                    <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
                                     <td class="text-center">
                                         <?php if (!$estaInscrito): ?>
                                             <button 
@@ -170,6 +182,8 @@
                                             <span class="text-xs text-base-content/40 italic">—</span>
                                         <?php endif; ?>
                                     </td>
+                                    <?php endif; ?>
+
                                 </tr>
                             <?php endforeach; ?>
                         <?php endif; ?>

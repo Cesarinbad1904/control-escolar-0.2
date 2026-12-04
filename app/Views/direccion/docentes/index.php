@@ -77,7 +77,11 @@
                             <th>Teléfono Cel.</th>
                             <th class="text-center">Estatus</th>
                             <th class="text-center">Acciones</th>
+                            
+                            <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
                             <th class="text-center">Eliminar</th>
+                            <?php endif; ?>
+
                         </tr>
                     </thead>
                     <tbody>
@@ -129,12 +133,14 @@
                                             </a>
 
                                             <!-- Asignar Grado/Grupo/Estatus -->
+                                            <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
                                             <button type="button"
                                                     onclick="abrirModalAsignacion(<?= $doc->id_docente ?>, '<?= esc($doc->nombre, 'js') ?>', '<?= esc($doc->grado, 'js') ?>', '<?= esc($doc->grupo, 'js') ?>', '<?= esc($doc->salon, 'js') ?>', '<?= esc($doc->activo, 'js') ?>')"
                                                     class="btn btn-xs btn-outline btn-info"
                                                     title="Asignar grupo o cambiar estatus">
                                                 Asignar
                                             </button>
+                                            <?php endif; ?>
 
                                             <!-- Restablecer Contraseña -->
                                             <button type="button"
@@ -147,6 +153,7 @@
                                     </td>
 
                                     <!-- Columna Eliminar -->
+                                    <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
                                     <td class="text-center">
                                         <button type="button"
                                                 onclick="abrirModalEliminarDocente(<?= $doc->id_docente ?>, '<?= esc($doc->nombre, 'js') ?>', '<?= esc($doc->usuario, 'js') ?>')"
@@ -158,6 +165,8 @@
                                             Eliminar
                                         </button>
                                     </td>
+                                    <?php endif; ?>
+
                                 </tr>
                             <?php endforeach; ?>
                         <?php endif; ?>
