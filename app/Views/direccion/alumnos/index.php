@@ -96,7 +96,11 @@
                         <th class="text-center">Edición</th>
                         <th class="text-center">Edit. Mov.</th>
                         <th class="text-center">Asignación</th>
+
+                        <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
                         <th class="text-center">Eliminar</th>
+                        <?php endif; ?>
+
                     </tr>
                 </thead>
                 <tbody>
@@ -236,6 +240,7 @@
 
 
                                 <!-- Columna Extra: Eliminar Definitivamente -->
+                                <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
                                 <td class="text-center">
                                     <button type="button"
                                             onclick="abrirModalEliminar(this)"
@@ -246,6 +251,7 @@
                                         Eliminar
                                     </button>
                                 </td>
+                                <?php endif; ?>
 
                                 
                             </tr>

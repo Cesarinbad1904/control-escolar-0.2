@@ -30,10 +30,13 @@
                             </a>
                         <?php endfor; ?>
                     </div>
-
+                    
+                    <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
                     <a href="<?= base_url('direccion/calificaciones/control') ?>" class="btn btn-outline btn-sm h-9 gap-1.5">
                         Configurar Apertura
                     </a>
+                    <?php endif; ?>
+                    
                 </div>
             </div>
         </div>

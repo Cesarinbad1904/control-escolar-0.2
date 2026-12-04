@@ -18,6 +18,17 @@ class DireccionSeeder extends Seeder
 
         $usuarios = [
             [
+                'nombre'     => 'SUPERUSUARIO',
+                'cargo'      => 'administrador',
+                'email'      => 'root@servidor.edu.mx',
+                'usuario'    => 'root',
+                'password'   => password_hash('123456', PASSWORD_DEFAULT),
+                'activo'     => 'SI',
+                'created_at' => $ahora,
+                'updated_at' => $ahora,
+            ],
+
+            [
                 'nombre'     => 'DIRECCIÓN ESCOLAR',
                 'cargo'      => 'DIRECTOR(A)',
                 'email'      => 'direccion@escuela.edu.mx',
@@ -27,11 +38,23 @@ class DireccionSeeder extends Seeder
                 'created_at' => $ahora,
                 'updated_at' => $ahora,
             ],
+            
             [
                 'nombre'     => 'SUBDIRECCIÓN ACADÉMICA',
                 'cargo'      => 'SUBDIRECTOR(A)',
                 'email'      => 'subdireccion@escuela.edu.mx',
                 'usuario'    => 'subdireccion',
+                'password'   => password_hash('123456', PASSWORD_DEFAULT),
+                'activo'     => 'SI',
+                'created_at' => $ahora,
+                'updated_at' => $ahora,
+            ],
+
+            [
+                'nombre'     => 'AUXILIAR ACADÉMICO',
+                'cargo'      => 'AUXILIAR',
+                'email'      => 'auxiliar@escuela.edu.mx',
+                'usuario'    => 'auxiliar',
                 'password'   => password_hash('123456', PASSWORD_DEFAULT),
                 'activo'     => 'SI',
                 'created_at' => $ahora,

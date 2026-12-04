@@ -424,7 +424,11 @@
         <div class="card-body">
             <div class="flex justify-between items-center mb-2">
                 <h2 class="card-title text-base">Últimos Alumnos Registrados</h2>
+                
+                <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
                 <a href="<?= site_url('direccion/alumnos-base/nuevo') ?>" class="btn btn-primary btn-xs">+ Inscribir</a>
+                <?php endif; ?>
+
             </div>
             
             <div class="overflow-x-auto">

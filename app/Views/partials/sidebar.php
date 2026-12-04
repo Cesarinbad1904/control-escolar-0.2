@@ -18,6 +18,7 @@
                 </a>
             </li>
 
+            <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
             <li>
                 <a href="<?= site_url('direccion/escuela') ?>" class="<?= strpos($rutaActual, 'direccion/escuela') !== false ? 'active' : '' ?>">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-4 w-4 shrink-0">
@@ -26,7 +27,9 @@
                     Datos de la Escuela
                 </a>
             </li>
+            <?php endif; ?>
 
+        <?php if(session()->get('direccion_usuario') === 'root'): ?> 
             <li>
                 <a href="<?= site_url('direccion/usuarios') ?>" class="<?= strpos($rutaActual, 'direccion/usuarios') !== false ? 'active' : '' ?>">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-4 w-4 shrink-0">
@@ -35,6 +38,7 @@
                     Usuarios y Contraseñas
                 </a>
             </li>
+        <?php endif; ?>
 
             <li>
                 <a href="<?= site_url('direccion/alumnos/estadistica-edades') ?>" class="<?= $rutaActual === 'direccion/alumnos/estadistica-edades' ? 'active' : '' ?>">
@@ -99,6 +103,7 @@
                 </a>
             </li>
 
+            <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
             <li>
                 <a href="<?= site_url('direccion/calificaciones/control') ?>" class="<?= $rutaActual === 'direccion/calificaciones/control' ? 'active' : '' ?>">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-4 w-4 shrink-0">
@@ -107,6 +112,7 @@
                     Control de Captura
                 </a>
             </li>
+            <?php endif; ?>
 
             <li>
                 <a href="<?= site_url('direccion/calificaciones/avance') ?>" class="<?= $rutaActual === 'direccion/calificaciones/avance' ? 'active' : '' ?>">
@@ -119,6 +125,7 @@
 
             <li class="menu-title text-neutral-content/60 mt-4">Procesos</li>
 
+            <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
             <li>
                 <a href="<?= site_url('direccion/alumnos-base/nuevo') ?>" class="<?= $rutaActual === 'direccion/alumnos-base/nuevo' ? 'active' : '' ?>">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-4 w-4 shrink-0">
@@ -127,6 +134,7 @@
                     Nueva Inscripción
                 </a>
             </li>
+            <?php endif; ?>
 
             <li>
                 <a href="<?= site_url('direccion/alumnos-base') ?>" class="<?= $rutaActual === 'direccion/alumnos-base' ? 'active' : '' ?>">
