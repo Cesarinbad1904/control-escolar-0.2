@@ -51,7 +51,7 @@ $routes->group('direccion', ['namespace' => 'App\Controllers\Direccion'], static
 });
 
 
-// Grupo exclusivo y protegido para Dirección Escolar
+// ======= Grupo exclusivo y protegido para Dirección Escolar ===================
 $routes->group('direccion', [
     'namespace' => 'App\Controllers\Direccion',
     'filter'    => 'direccionAuth'
@@ -78,9 +78,8 @@ $routes->get('panel', 'DashboardController::index'); // Dashboard
     $routes->get('alumnos/libro-inscripcion', 'AlumnosController::libroInscripcion');
     $routes->get('alumnos/libro-inscripcion/exportar', 'AlumnosController::exportarLibroCsv');
 
-
    
-    // Módulo de Tutores
+    //  =========== Módulo de Tutores ========================
     $routes->get('tutores', 'TutoresController::index');
 
 
@@ -102,14 +101,15 @@ $routes->get('panel', 'DashboardController::index'); // Dashboard
     // Consulta de Calificaciones por Grupo en Dirección Escolar
     $routes->get('calificaciones', 'CalificacionesController::index');
 
+   
     // Control de Periodos de Captura de Calificaciones
     $routes->get('calificaciones/control', 'CalificacionesController::control');
     $routes->post('calificaciones/guardar-global', 'CalificacionesController::guardarGlobal');
     $routes->post('calificaciones/guardar-docentes', 'CalificacionesController::guardarDocentes');
 
+   
     // Monitor de Avance de Captura de Calificaciones
     $routes->get('calificaciones/avance', 'CalificacionesController::avance');
-
 
 
     // Administración de Docentes (Plantilla Docente)
@@ -119,6 +119,7 @@ $routes->get('panel', 'DashboardController::index'); // Dashboard
     $routes->post('docentes/password', 'DocentesController::resetPassword');
     $routes->get('docentes/ver/(:num)', 'DocentesController::ver/$1');
 
+ 
     // Eliminar docente de la plantilla
     $routes->post('docentes/eliminar', 'DocentesController::eliminar');
 
@@ -137,8 +138,16 @@ $routes->get('panel', 'DashboardController::index'); // Dashboard
     // Vista o endpoint para generar la constancia por ID del alumno
     $routes->get('constancias/calificaciones/(:num)', 'ConstanciaController::calificaciones/$1');
     $routes->get('constancias/inscripcion/(:num)', 'ConstanciaController::inscripcion/$1');
+
+
+    // ===== Archivos compartidos por docentes =========== 
+    $routes->get('archivos', 'ArchivosController::index');
+    $routes->get('archivos/descargar/(:num)', 'ArchivosController::descargar/$1');
+    $routes->post('archivos/marcar-revisado/(:num)', 'ArchivosController::marcarRevisado/$1');
   
 });
+
+
 
 
 
@@ -154,6 +163,7 @@ $routes->group('docentes', ['namespace' => 'App\Controllers\Docentes'], static f
 $routes->group('docentes', ['namespace' => 'App\Controllers\Docentes', 
 'filter'    => 'docenteAuth'
 ], static function ($routes) {
+
     $routes->get('panel', 'DashboardController::index');
     $routes->get('mi-grupo', 'AlumnosController::miGrupo');
     $routes->get('mi-grupo/ver/(:num)', 'AlumnosController::ver/$1'); 
@@ -171,6 +181,11 @@ $routes->group('docentes', ['namespace' => 'App\Controllers\Docentes',
     $routes->get('mi-perfil', 'PerfilController::index');
     $routes->post('mi-perfil/actualizar-datos', 'PerfilController::actualizarDatos');
     $routes->post('mi-perfil/actualizar-password', 'PerfilController::actualizarPassword');
+
+    // Archivos compartidos a dirección
+    $routes->get('archivos', 'ArchivosController::index');
+    $routes->post('archivos/subir', 'ArchivosController::subir');
+    $routes->post('archivos/eliminar/(:num)', 'ArchivosController::eliminar/$1');
 
 });
 // ==========================================================================

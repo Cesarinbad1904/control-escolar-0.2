@@ -95,7 +95,10 @@
                         <th class="text-center">HM</th>
                         <th class="text-center">Edición</th>
                         <th class="text-center">Edit. Mov.</th>
+
+                        <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
                         <th class="text-center">Asignación</th>
+                        <?php endif; ?>
 
                         <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
                         <th class="text-center">Eliminar</th>
@@ -225,6 +228,7 @@
                                 </td>
 
                                <!-- Columna Extra: Editar Grado y Grupo -->
+                                <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
                                 <td class="text-center">
                                     <button type="button"
                                             onclick="abrirModalGradoGrupo(this)"
@@ -237,6 +241,7 @@
                                         Grado / Grupo
                                     </button>
                                 </td>
+                                <?php endif; ?>
 
 
                                 <!-- Columna Extra: Eliminar Definitivamente -->

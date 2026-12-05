@@ -172,7 +172,7 @@
                                                 👨‍👩‍👧‍👦 Hermanos (<?= $totalHermanos ?>)
                                             </button>
                                         <?php else: ?>
-                                            <span class="text-xs text-base-content/40">—</span>
+                                            <span class="text-xs text-base-content/40">No</span>
                                         <?php endif; ?>
                                     </td>
                                 </tr>

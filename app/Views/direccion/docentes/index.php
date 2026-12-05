@@ -41,12 +41,15 @@
                     <p class="text-sm text-base-content/70">Gestión de cuentas de acceso, asignación de grupos y expedientes laborales</p>
                 </div>
 
+                <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
                 <button type="button" onclick="modal_nuevo_docente.showModal()" class="btn btn-primary gap-2">
                     <svg xmlns="http://w3.org" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
                     </svg>
                     Nuevo Docente
                 </button>
+                <?php endif; ?>
+
             </div>
 
             <div class="divider my-2"></div>
@@ -140,7 +143,7 @@
                                                     title="Asignar grupo o cambiar estatus">
                                                 Asignar
                                             </button>
-                                            <?php endif; ?>
+                                            
 
                                             <!-- Restablecer Contraseña -->
                                             <button type="button"
@@ -149,6 +152,8 @@
                                                     title="Restablecer contraseña">
                                                 Clave
                                             </button>
+                                            <?php endif; ?>
+                                            
                                         </div>
                                     </td>
 
