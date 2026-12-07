@@ -195,6 +195,81 @@
     </div>
 </div>
 
+
+<?php $hermanos = $hermanos ?? []; ?>
+
+<!-- Bloque 3.1: Hermanos Registrados (por Tutor Principal) -->
+<div class="card bg-base-100 shadow-sm border border-base-200 mb-6">
+    <div class="card-body p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-base-200 pb-2.5">
+            <h3 class="card-title text-base">👫 Hermanos en el Plantel</h3>
+
+            <?php if (!empty($hermanos)): ?>
+                <span class="badge badge-primary badge-sm font-semibold">
+                    <?= count($hermanos) ?> <?= count($hermanos) === 1 ? 'hermano(a)' : 'hermanos(as)' ?>
+                </span>
+            <?php else: ?>
+                <span class="badge badge-ghost badge-sm font-medium">Sin hermanos registrados</span>
+            <?php endif; ?>
+        </div>
+
+        <?php if (!$tutor || empty($tutor->curp_tutor)): ?>
+            <div role="alert" class="alert alert-soft mt-3 text-xs">
+                <span>No es posible verificar hermanos porque el alumno no cuenta con CURP del tutor principal registrada.</span>
+            </div>
+        <?php elseif (empty($hermanos)): ?>
+            <p class="text-xs text-base-content/60 mt-3">
+                No se encontraron otros alumnos activos vinculados al tutor principal
+                <strong class="text-base-content">
+                    <?= esc(trim("{$tutor->nombre_tutor} {$tutor->primer_apellido_tutor} {$tutor->segundo_apellido_tutor}")) ?>
+                </strong>.
+            </p>
+        <?php else: ?>
+            <p class="text-md text-base-content/60 mt-3 mb-3">
+                Alumnos activos compartiendo el tutor principal:
+                <strong class="text-base-content">
+                    <?= esc(trim("{$tutor->nombre_tutor} {$tutor->primer_apellido_tutor} {$tutor->segundo_apellido_tutor}")) ?>
+                </strong>
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                <?php foreach ($hermanos as $hermano): ?>
+                    <?php
+                        $nombreHermano = trim("{$hermano->nombre_alumno} {$hermano->primer_apellido_alumno} {$hermano->segundo_apellido_alumno}");
+                        $iniciales = mb_substr($hermano->nombre_alumno, 0, 1) . mb_substr($hermano->primer_apellido_alumno, 0, 1);
+                    ?>
+                    <div class="flex items-center justify-between gap-3 bg-base-200/50 border border-base-200 rounded-xl p-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="avatar avatar-placeholder shrink-0">
+                                <div class="bg-secondary text-secondary-content rounded-full w-10 text-xs font-bold">
+                                    <span><?= esc($iniciales) ?></span>
+                                </div>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-md font-bold text-base-content truncate">
+                                    <?= esc($nombreHermano) ?>
+                                </div>
+                                <div class="mt-1">
+                                    <span class="badge badge-secondary badge-soft badge-md font-semibold">
+                                        <?= esc($hermano->grado) ?>° <?= esc($hermano->grupo) ?>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <a href="<?= site_url('direccion/alumnos/ver/' . $hermano->id_alumno) ?>"
+                           class="btn btn-xs btn-outline btn-primary shrink-0 print:hidden">
+                            Ver ficha
+                        </a>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+</div>
+
+
+
 <!-- Bloque 4: Historial Médico y Salud -->
 <div class="card bg-base-100 shadow-sm border border-base-200 mb-6">
     <div class="card-body p-5">

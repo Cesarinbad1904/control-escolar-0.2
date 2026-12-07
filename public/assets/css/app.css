@@ -4792,6 +4792,9 @@
   .max-h-\[65vh\] {
     max-height: 65vh;
   }
+  .max-h-\[70vh\] {
+    max-height: 70vh;
+  }
   .min-h-\[calc\(100vh-8rem\)\] {
     min-height: calc(100vh - 8rem);
   }
@@ -4899,6 +4902,9 @@
   }
   .max-w-xl {
     max-width: var(--container-xl);
+  }
+  .min-w-0 {
+    min-width: 0px;
   }
   .min-w-\[140px\] {
     min-width: 140px;
@@ -5222,6 +5228,9 @@
   }
   .overflow-x-auto {
     overflow-x: auto;
+  }
+  .overflow-y-auto {
+    overflow-y: auto;
   }
   .rounded {
     border-radius: 0.25rem;
@@ -5602,6 +5611,33 @@
       background-color: color-mix(in oklab, var(--color-warning) 10%, transparent);
     }
   }
+  @layer daisyui.l1 {
+    .alert-soft {
+      color: var(--alert-color, var(--color-base-content));
+      background: var(--alert-color, var(--color-base-content));
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .alert-soft {
+        background: color-mix( in oklab, var(--alert-color, var(--color-base-content)) 8%, var(--color-base-100) );
+      }
+    }
+    .alert-soft {
+      --alert-border-color: var(--alert-color, var(--color-base-content));
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .alert-soft {
+        --alert-border-color: color-mix(
+      in oklab,
+      var(--alert-color, var(--color-base-content)) 10%,
+      var(--color-base-100)
+    );
+      }
+    }
+    .alert-soft {
+      box-shadow: none;
+      background-image: none;
+    }
+  }
   @layer daisyui.l1.l2.l3 {
     .btn-outline {
       --btn-bg: #0000;
@@ -5840,6 +5876,9 @@
   }
   .pb-2 {
     padding-bottom: calc(var(--spacing) * 2);
+  }
+  .pb-2\.5 {
+    padding-bottom: calc(var(--spacing) * 2.5);
   }
   .pb-3 {
     padding-bottom: calc(var(--spacing) * 3);
@@ -6178,6 +6217,9 @@
   }
   .text-secondary {
     color: var(--color-secondary);
+  }
+  .text-secondary-content {
+    color: var(--color-secondary-content);
   }
   .text-sky-700 {
     color: var(--color-sky-700);
@@ -6842,6 +6884,9 @@
     }
     .lg\:grid-cols-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .lg\:grid-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
     .lg\:grid-cols-12 {
       grid-template-columns: repeat(12, minmax(0, 1fr));

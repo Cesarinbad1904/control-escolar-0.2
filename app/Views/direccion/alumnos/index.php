@@ -80,14 +80,15 @@
 <!-- Tabla Principal de Alumnos -->
 <div class="card bg-base-100 shadow-sm border border-base-200">
     <div class="card-body p-0">
-        <div class="overflow-x-auto">
-            <table class="table table-zebra table-sm">
-                <thead class="bg-base-200/80 text-base-content text-xs uppercase">
+        <div class="overflow-x-auto overflow-y-auto max-h-[70vh]">
+        <table class="table table-zebra table-sm table-pin-rows">
+        <thead class="bg-base-200 text-base-content text-xs uppercase sticky top-0 z-10">
                     <tr>
                         <th>Alumno</th>
                         <th>CURP</th>
                         <th class="text-center">Grado / Grupo</th>
-                        <th class="text-center">Movimiento</th>
+                        <th class="text-center">Exp.</th>
+                        <th class="text-center">Mov.</th>
                         <th class="text-center">Último mov</th>
                         <th class="text-center">Cons. Cal.</th>
                         <th class="text-center">Cons. Ins.</th>
@@ -140,6 +141,15 @@
                                     </span>
                                 </td>
 
+
+                                <!-- Enlace al Expediente Completo -->
+                                    <td class="text-center print:hidden">
+                                        <a href="<?= site_url('direccion/alumnos/ver/' . $alumno->id_alumno) ?>"
+                                           class="btn btn-xs btn-outline btn-primary">
+                                            Exp.
+                                        </a>
+                                    </td>
+
                                 <!-- Badge de Movimiento -->
                                 <td class="text-center">
                                     <?php if ($esBaja): ?>
@@ -147,12 +157,12 @@
                                     <?php elseif ($esAlta): ?>
                                         <span class="badge badge-info badge-sm font-semibold text-white">Alta (A)</span>
                                     <?php else: ?>
-                                        <span class="badge badge-success badge-sm font-semibold text-white">Inscripción (I)</span>
+                                        <span class="badge badge-success badge-sm font-semibold text-white">I</span>
                                     <?php endif; ?>
                                 </td>
                                 
 
-
+ 
                                 <!-- Fecha del último movimiento -->
                                 <td class="text-center text-xs text-base-content/70 tabular-nums">
                                     <?php if ($esBaja && !empty($alumno->fecha_baja)): ?>
@@ -169,7 +179,7 @@
                                 <!-- Badge de constancia de calificaciones -->
                                    <a href="<?= site_url('direccion/constancias/calificaciones/' . $alumno->id_alumno) ?>"
                                         class="btn btn-xs btn-outline btn-neutral gap-1" >
-                                            📄 C Cal.
+                                            📄 C. C.
                                    </a>
                                 </td>
 
@@ -177,8 +187,8 @@
                                 <td class="text-center">
                                 <!-- Badge de constancia de inscripciones -->
                                    <a href="<?= site_url('direccion/constancias/inscripcion/' . $alumno->id_alumno) ?>"
-                                        class="btn btn-xs btn-outline btn-accent gap-1" >
-                                            📄 C Ins.
+                                        class="btn btn-xs btn-outline btn-warning gap-1" >
+                                            📄 C. I.
                                    </a>
                                 </td>
 
@@ -188,7 +198,7 @@
                                         <a href="<?= site_url('pdf/ficha_inscripcion/' . $alumno->curp) ?>"
                                         class="btn btn-xs btn-outline btn-success gap-1"
                                         title="Descargar Ficha de Inscripción en PDF">
-                                            📄 F Ins.
+                                            📄 F. I.
                                         </a>
                                     </td>
 
@@ -197,7 +207,7 @@
                                         <a href="<?= site_url('pdf/historial_medico/' . $alumno->curp) ?>"
                                         class="btn btn-xs btn-outline btn-error gap-1"
                                         title="Descargar Historial Médico en PDF">
-                                            🩺 H. Méd
+                                            🩺 H. M.
                                         </a>
                                     </td>
 
@@ -222,7 +232,7 @@
                                                 data-estatus="<?= $esBaja ? 'Baja (B)' : ($esAlta ? 'Alta (A)' : 'Inscripción (I)') ?>"
                                                 data-esbaja="<?= $esBaja ? '1' : '0' ?>"
                                                 class="btn btn-xs btn-outline btn-primary join-item">
-                                            Movimiento
+                                            Mov
                                         </button>
                                     </div>
                                 </td>

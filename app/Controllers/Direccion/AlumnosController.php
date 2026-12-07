@@ -226,32 +226,59 @@ class AlumnosController extends BaseController
 
 
     // === Método ver el expediente completo ======
-    public function ver($idAlumno = null)
-    {
-        $alumnoModel    = new AlumnoModel();
-        $tutorModel     = new TutorModel();
-        $historialModel = new HistorialMedicoModel();
+   public function ver($idAlumno = null)
+{
+    $alumnoModel    = new AlumnoModel();
+    $tutorModel     = new TutorModel();
+    $historialModel = new HistorialMedicoModel();
 
-        $alumno = $alumnoModel->find($idAlumno);
-        if (!$alumno) {
-            return redirect()->to(site_url('direccion/alumnos'))
-                             ->with('error', 'El expediente solicitado no existe.');
-        }
-
-        // Consultamos los registros vinculados por id_alumno
-        $tutor     = $tutorModel->where('id_alumno', $idAlumno)->first();
-        $historial = $historialModel->where('id_alumno', $idAlumno)->first();
-
-        $data = [
-            'titulo'    => 'Expediente Escolar del Alumno',
-            'alumno'    => $alumno,
-            'tutor'     => $tutor,
-            'historial' => $historial,
-        ];
-
-        return view('direccion/alumnos/ver', $data);
+    $alumno = $alumnoModel->find($idAlumno);
+    if (!$alumno) {
+        return redirect()->to(site_url('direccion/alumnos'))
+                         ->with('error', 'El expediente solicitado no existe.');
     }
 
+    $tutor     = $tutorModel->where('id_alumno', $idAlumno)->first();
+    $historial = $historialModel->where('id_alumno', $idAlumno)->first();
+
+    // Buscar otros alumnos activos con el mismo tutor principal (CURP)
+    $hermanos = [];
+    if ($tutor && !empty($tutor->curp_tutor)) {
+        $db = \Config\Database::connect();
+        $hermanos = $db->table('tutores')
+            ->select('
+                alumnos_inscritos.id_alumno,
+                alumnos_inscritos.nombre_alumno,
+                alumnos_inscritos.primer_apellido_alumno,
+                alumnos_inscritos.segundo_apellido_alumno,
+                alumnos_inscritos.grado,
+                alumnos_inscritos.grupo,
+                alumnos_inscritos.mov_f
+            ')
+            ->join('alumnos_inscritos', 'alumnos_inscritos.id_alumno = tutores.id_alumno')
+            ->where('tutores.curp_tutor', $tutor->curp_tutor)
+            ->where('alumnos_inscritos.id_alumno !=', (int) $idAlumno)
+            ->groupStart()
+                ->where('alumnos_inscritos.mov_f !=', 'B')
+                ->orWhere('alumnos_inscritos.mov_f', null)
+            ->groupEnd()
+            ->orderBy('alumnos_inscritos.grado', 'ASC')
+            ->orderBy('alumnos_inscritos.grupo', 'ASC')
+            ->orderBy('alumnos_inscritos.primer_apellido_alumno', 'ASC')
+            ->get()
+            ->getResult();
+    }
+
+    $data = [
+        'titulo'    => 'Expediente Escolar del Alumno',
+        'alumno'    => $alumno,
+        'tutor'     => $tutor,
+        'historial' => $historial,
+        'hermanos'  => $hermanos,
+    ];
+
+    return view('direccion/alumnos/ver', $data);
+}
 
 
 
