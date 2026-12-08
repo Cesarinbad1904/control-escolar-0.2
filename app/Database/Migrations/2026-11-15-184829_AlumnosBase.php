@@ -39,8 +39,9 @@ class AlumnosBase extends Migration
                
 
                 'grupo' => [
-                    'type' => 'VARCHAR', // Por si llegara a ser un grupo como "102-A" o algo así
-                    'constraint' => '5', 
+                    'type' => 'VARCHAR', // 'sin asignar' para grupo aún no asignado
+                    'constraint' => '12', 
+                    'default'    => 'sin asignar',
                     'null'       => FALSE,
 
                 ], 

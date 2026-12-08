@@ -20,50 +20,60 @@ class AlumnosBaseController extends BaseController
 
 
     public function guardar()
-    {
-        // Ejecuta la validación llamando al grupo centralizado
-        if (! $this->validate('nuevoAlumno')) {
-            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
-        }
+{
+    helper('grupos');
 
-        // Validación condicional para fecha_alta cuando es Alta ('A')
-        $movimiento = $this->request->getPost('mov_i');
-        $fechaAlta  = $this->request->getPost('fecha_alta');
-
-        if ($movimiento === 'A' && empty($fechaAlta)) {
-            return redirect()->back()->withInput()->with('errors', [
-                'fecha_alta' => 'Debes especificar la fecha de alta para este movimiento.'
-            ]);
-        }
-
-        // 3. Concatenar nombre completo en mayúsculas y limitar a 50 caracteres
-        $paterno = mb_strtoupper(trim($this->request->getPost('primer_apellido')));
-        $materno = mb_strtoupper(trim($this->request->getPost('segundo_apellido')));
-        $nombres = mb_strtoupper(trim($this->request->getPost('nombres')));
-        
-        $nombreCompleto = preg_replace('/\s+/', ' ', trim("$paterno $materno $nombres"));
-        $nombreCompleto = mb_substr($nombreCompleto, 0, 50);
-
-        $grupo = mb_strtoupper(trim($this->request->getPost('grupo') ?? ''));
-        $grado = (string) ($this->request->getPost('grado')); 
-
-        $alumnoBaseModel = new AlumnoBaseModel();
-
-        $datosInsertar = [
-            'nombre'     => $nombreCompleto,
-            'curp'       => mb_strtoupper(trim($this->request->getPost('curp'))),
-            'grado'      => $grado,
-            'grupo'      => $grupo,
-            'origen'     => $this->request->getPost('origen'),
-            'mov_i'      => $movimiento,
-            'fecha_alta' => ($movimiento === 'A') ? $fechaAlta : null,
-        ];
-
-        $alumnoBaseModel->insert($datosInsertar);
-
-        return redirect()->to(base_url('direccion/alumnos-base/nuevo'))
-                         ->with('success', "Alumno ($nombreCompleto) autorizado correctamente. El tutor ya puede iniciar su registro.");
+    // Ejecuta la validación llamando al grupo centralizado
+    if (! $this->validate('nuevoAlumno')) {
+        return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
     }
+
+    // Validación condicional para fecha_alta cuando es Alta ('A')
+    $movimiento = $this->request->getPost('mov_i');
+    $fechaAlta  = $this->request->getPost('fecha_alta');
+
+    if ($movimiento === 'A' && empty($fechaAlta)) {
+        return redirect()->back()->withInput()->with('errors', [
+            'fecha_alta' => 'Debes especificar la fecha de alta para este movimiento.'
+        ]);
+    }
+
+    // Normalizar y validar grupo según el límite de la escuela ('sin asignar' o A..tope)
+    $grupo = normalizar_grupo($this->request->getPost('grupo'));
+
+    if (! grupo_es_valido($grupo)) {
+        return redirect()->back()->withInput()->with('errors', [
+            'grupo' => 'El grupo seleccionado no está permitido para esta escuela.'
+        ]);
+    }
+
+    // Concatenar nombre completo en mayúsculas y limitar a 50 caracteres
+    $paterno = mb_strtoupper(trim((string) $this->request->getPost('primer_apellido')));
+    $materno = mb_strtoupper(trim((string) $this->request->getPost('segundo_apellido')));
+    $nombres = mb_strtoupper(trim((string) $this->request->getPost('nombres')));
+
+    $nombreCompleto = preg_replace('/\s+/', ' ', trim("$paterno $materno $nombres"));
+    $nombreCompleto = mb_substr($nombreCompleto, 0, 50);
+
+    $grado = (string) $this->request->getPost('grado');
+
+    $alumnoBaseModel = new AlumnoBaseModel();
+
+    $datosInsertar = [
+        'nombre'     => $nombreCompleto,
+        'curp'       => mb_strtoupper(trim((string) $this->request->getPost('curp'))),
+        'grado'      => $grado,
+        'grupo'      => $grupo,
+        'origen'     => $this->request->getPost('origen'),
+        'mov_i'      => $movimiento,
+        'fecha_alta' => ($movimiento === 'A') ? $fechaAlta : null,
+    ];
+
+    $alumnoBaseModel->insert($datosInsertar);
+
+    return redirect()->to(base_url('direccion/alumnos-base/nuevo'))
+                     ->with('success', "Alumno ($nombreCompleto) autorizado correctamente. El tutor ya puede iniciar su registro.");
+}
 
 
 
@@ -118,90 +128,122 @@ class AlumnosBaseController extends BaseController
 
 
     public function actualizarGradoGrupo()
-    {
-        $idAlumno = $this->request->getPost('id_alumno');
-        $grado    = $this->request->getPost('grado');
-        $grupo    = mb_strtoupper(trim($this->request->getPost('grupo') ?? ''));
+{
+    helper('grupos');
 
-        $alumnoBaseModel = new AlumnoBaseModel();
-        $alumno = $alumnoBaseModel->find($idAlumno);
+    $idAlumno = $this->request->getPost('id_alumno');
+    $grado    = trim((string) $this->request->getPost('grado'));
+    $grupo    = normalizar_grupo($this->request->getPost('grupo'));
 
-        if (!$alumno) {
-            return redirect()->back()->with('error', 'El registro seleccionado no existe.');
-        }
-
-        // Seguridad extra en servidor: verificar que NO esté inscrito aún
-        $db = \Config\Database::connect();
-        $yaInscrito = $db->table('alumnos_inscritos')
-                         ->where('curp', $alumno->curp)
-                         ->countAllResults() > 0;
-
-        if ($yaInscrito) {
-            return redirect()->back()->with('error', 'No se puede editar desde el padrón porque el alumno ya completó su inscripción.');
-        }
-
-        $alumnoBaseModel->update($idAlumno, [
-            'grado' => $grado,
-            'grupo' => $grupo,
-        ]);
-
-        return redirect()->to(base_url('direccion/alumnos-base'))
-                         ->with('success', "Se actualizó el grado y grupo de {$alumno->nombre}.");
+    if (! grupo_es_valido($grupo)) {
+        return redirect()->back()->with('error', 'El grupo seleccionado no está permitido para esta escuela.');
     }
 
+    $alumnoBaseModel = new AlumnoBaseModel();
+    $alumno = $alumnoBaseModel->find($idAlumno);
+
+    if (! $alumno) {
+        return redirect()->back()->with('error', 'El registro seleccionado no existe.');
+    }
+
+    // Seguridad extra en servidor: verificar que NO esté inscrito aún
+    $db = \Config\Database::connect();
+    $yaInscrito = $db->table('alumnos_inscritos')
+                     ->where('curp', $alumno->curp)
+                     ->countAllResults() > 0;
+
+    if ($yaInscrito) {
+        return redirect()->back()->with('error', 'No se puede editar desde el padrón porque el alumno ya completó su inscripción.');
+    }
+
+    $alumnoBaseModel->update($idAlumno, [
+        'grado' => $grado,
+        'grupo' => $grupo,
+    ]);
+
+    $textoGrupo = ($grupo === GRUPO_SIN_ASIGNAR) ? 'Sin asignar' : $grupo;
+
+    return redirect()->to(base_url('direccion/alumnos-base'))
+                     ->with('success', "Se actualizó el grado y grupo de {$alumno->nombre} a {$grado}° {$textoGrupo}.");
+}
 
 
-        public function porGrupo()
-    {
-        $grado = $this->request->getGet('grado');
-        $grupo = $this->request->getGet('grupo');
 
-        $alumnos      = [];
-        $totalHombres = 0;
-        $totalMujeres = 0;
-        $busquedaRealizada = ($grado !== null && $grado !== '' && !empty($grupo));
+       public function porGrupo()
+{
+    helper('grupos');
 
-        if ($busquedaRealizada) {
-            $alumnoBaseModel = new AlumnoBaseModel();
+    $gradoRaw = trim((string) $this->request->getGet('grado'));
+    $grupoRaw = trim((string) $this->request->getGet('grupo'));
 
-            $alumnos = $alumnoBaseModel->select([
-                    'alumnos_base.id_alumno',
-                    'alumnos_base.nombre',
-                    'alumnos_base.curp',
-                    'alumnos_base.grado',
-                    'alumnos_base.grupo',
-                    'alumnos_inscritos.id_alumno AS id_inscrito'
-                ])
-                ->join('alumnos_inscritos', 'alumnos_inscritos.curp = alumnos_base.curp', 'left')
-                ->where('alumnos_base.grado', $grado)
-                ->where('alumnos_base.grupo', $grupo)
-                ->orderBy('alumnos_base.nombre', 'ASC')
-                ->findAll();
+    $grado = $gradoRaw !== '' ? $gradoRaw : null;
+    $grupo = $grupoRaw !== '' ? normalizar_grupo($grupoRaw) : null;
 
-            // Contabilizar mujeres y hombres a partir de la posición 11 (índice 10) de la CURP
-            foreach ($alumnos as $alumno) {
-                $letraSexo = strtoupper(substr($alumno->curp, 10, 1));
-                if ($letraSexo === 'M') {
-                    $totalMujeres++;
-                } elseif ($letraSexo === 'H') {
-                    $totalHombres++;
-                }
+    if ($grupo !== null && ! grupo_es_valido($grupo, null, true)) {
+        $grupo = null;
+    }
+
+    $gruposDisponibles = letras_grupo_escuela();
+    $gruposDisponibles[] = GRUPO_SIN_ASIGNAR;
+
+    $alumnos           = [];
+    $totalHombres      = 0;
+    $totalMujeres      = 0;
+    $busquedaRealizada = ($grado !== null && $grupo !== null);
+
+    if ($busquedaRealizada) {
+        $alumnoBaseModel = new AlumnoBaseModel();
+
+        $query = $alumnoBaseModel->select([
+                'alumnos_base.id_alumno',
+                'alumnos_base.nombre',
+                'alumnos_base.curp',
+                'alumnos_base.grado',
+                'alumnos_base.grupo',
+                'alumnos_inscritos.id_alumno AS id_inscrito',
+            ])
+            ->join('alumnos_inscritos', 'alumnos_inscritos.curp = alumnos_base.curp', 'left')
+            ->where('alumnos_base.grado', $grado);
+
+        if ($grupo === GRUPO_SIN_ASIGNAR) {
+            $query->groupStart()
+                ->where('LOWER(TRIM(alumnos_base.grupo))', GRUPO_SIN_ASIGNAR)
+                ->orWhere('alumnos_base.grupo IS NULL')
+                ->orWhere('TRIM(alumnos_base.grupo)', '')
+            ->groupEnd();
+        } else {
+            $query->where('UPPER(TRIM(alumnos_base.grupo))', $grupo);
+        }
+
+        $alumnos = $query
+            ->orderBy('alumnos_base.nombre', 'ASC')
+            ->findAll();
+
+        // Contabilizar mujeres y hombres a partir de la posición 11 (índice 10) de la CURP
+        foreach ($alumnos as $alumno) {
+            $alumno->grupo = normalizar_grupo($alumno->grupo);
+            $letraSexo = strtoupper(substr((string) $alumno->curp, 10, 1));
+            if ($letraSexo === 'M') {
+                $totalMujeres++;
+            } elseif ($letraSexo === 'H') {
+                $totalHombres++;
             }
         }
-
-        $data = [
-            'titulo'            => 'Consulta de Alumnos Autorizados por Grupo',
-            'grado'             => $grado,
-            'grupo'             => $grupo,
-            'alumnos'           => $alumnos,
-            'totalMujeres'      => $totalMujeres,
-            'totalHombres'      => $totalHombres,
-            'busquedaRealizada' => $busquedaRealizada,
-        ];
-
-        return view('direccion/alumnos_base/por_grupo', $data);
     }
 
+    $data = [
+        'titulo'            => 'Consulta de Alumnos Autorizados por Grupo',
+        'grado'             => $grado,
+        'grupo'             => $grupo,
+        'gruposDisponibles' => $gruposDisponibles,
+        'alumnos'           => $alumnos,
+        'totalMujeres'      => $totalMujeres,
+        'totalHombres'      => $totalHombres,
+        'busquedaRealizada' => $busquedaRealizada,
+    ];
+
+    return view('direccion/alumnos_base/por_grupo', $data);
+}
 
 
            public function estadistica()

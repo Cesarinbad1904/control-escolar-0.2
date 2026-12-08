@@ -1,6 +1,12 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('contenido') ?>
+
+<?php
+helper('grupos');
+$grupoEtiqueta = ($grupo === GRUPO_SIN_ASIGNAR) ? 'Sin asignar' : $grupo;
+?>
+
 <div class="container mx-auto px-4 py-6">
 
     <!-- Encabezado (se oculta al imprimir) -->
@@ -21,7 +27,7 @@
                     <select id="grado" name="grado" class="select select-bordered select-sm h-10 w-full" required>
                         <option value="" disabled <?= empty($grado) ? 'selected' : '' ?>>Selecciona grado...</option>
                         <?php for ($g = 1; $g <= 6; $g++): ?>
-                            <option value="<?= $g ?>" <?= (string)$grado === (string)$g ? 'selected' : '' ?>><?= $g ?>° Grado</option>
+                            <option value="<?= $g ?>" <?= (string) $grado === (string) $g ? 'selected' : '' ?>><?= $g ?>° Grado</option>
                         <?php endfor; ?>
                     </select>
                 </div>
@@ -32,14 +38,20 @@
                     </label>
                     <select id="grupo" name="grupo" class="select select-bordered select-sm h-10 w-full" required>
                         <option value="" disabled <?= empty($grupo) ? 'selected' : '' ?>>Selecciona grupo...</option>
-                        <?php foreach (['A', 'B', 'C', 'D'] as $grp): ?>
-                            <option value="<?= $grp ?>" <?= $grupo === $grp ? 'selected' : '' ?>>Grupo <?= $grp ?></option>
+                        <?php foreach (($gruposDisponibles ?? letras_grupo_escuela()) as $grp): ?>
+                            <?php
+                                $grpNorm = normalizar_grupo($grp);
+                                $textoOpcion = ($grpNorm === GRUPO_SIN_ASIGNAR) ? 'Sin asignar' : "Grupo {$grpNorm}";
+                            ?>
+                            <option value="<?= esc($grpNorm) ?>" <?= $grupo === $grpNorm ? 'selected' : '' ?>>
+                                <?= esc($textoOpcion) ?>
+                            </option>
                         <?php endforeach; ?>
                     </select>
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-sm h-10 px-6 gap-2">
-                    <svg xmlns="http://w3.org" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
                     </svg>
                     Cargar Alumnos
@@ -52,7 +64,7 @@
         <!-- Estado Inicial -->
         <div class="card bg-base-100 shadow-sm border border-base-200">
             <div class="card-body items-center text-center py-16">
-                <svg xmlns="http://w3.org" class="h-14 w-14 text-base-content/30 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-14 w-14 text-base-content/30 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 <h3 class="font-bold text-lg">Selecciona un grado y grupo para comenzar</h3>
@@ -63,12 +75,15 @@
     <?php elseif (empty($alumnos)): ?>
         <!-- Sin resultados -->
         <div class="alert alert-warning shadow-sm">
-            <span>No se encontraron alumnos inscritos activos en <strong><?= esc($grado) ?>° "<?= esc($grupo) ?>"</strong>.</span>
+            <span>
+                No se encontraron alumnos inscritos activos en
+                <strong><?= esc($grado) ?>° <?= esc($grupo === GRUPO_SIN_ASIGNAR ? 'Sin asignar' : '"' . $grupoEtiqueta . '"') ?></strong>.
+            </span>
         </div>
 
     <?php else: ?>
-        
-            <!-- Paso 2: Panel de Personalización (Se oculta al imprimir) -->
+
+        <!-- Paso 2: Panel de Personalización (Se oculta al imprimir) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6 print:hidden">
             
             <!-- Configuración de Formatos con Pestañas (Alumno / Tutor) -->
@@ -199,7 +214,7 @@
                             </label>
                         </div>
 
-                            <!-- Grupo: Contacto y Domicilio -->
+                        <!-- Grupo: Contacto y Domicilio -->
                         <div class="space-y-1">
                             <p class="text-xs font-bold text-base-content/60 uppercase border-b pb-1">Contacto / Domicilio</p>
                             <label class="label cursor-pointer justify-start gap-2 py-1">
@@ -249,28 +264,28 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 border-b border-base-200 bg-base-200/30 print:bg-transparent print:px-0">
                     <div>
                         <h3 class="text-lg font-bold text-base-content">
-                            Lista de Grupo: <?= esc($grado) ?>° "<?= esc($grupo) ?>"
+                            Lista de Grupo: <?= esc($grado) ?>° <?= esc($grupo === GRUPO_SIN_ASIGNAR ? 'Sin asignar' : '"' . $grupoEtiqueta . '"') ?>
                         </h3>
                         <p class="text-xs text-base-content/60">Total de alumnos: <strong><?= count($alumnos) ?></strong></p>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2 print:hidden">
                         <button type="button" onclick="copiarNombres()" class="btn btn-sm btn-outline gap-1.5" id="btn_copiar">
-                            <svg xmlns="http://w3.org" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
                             </svg>
                             Copiar Nombres (<span id="lbl_btn_copiar">Alumnos</span>)
                         </button>
 
                         <button type="button" onclick="exportarCSV()" class="btn btn-sm btn-success text-white gap-1.5">
-                            <svg xmlns="http://w3.org" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                             Excel (CSV)
                         </button>
 
                         <button type="button" onclick="window.print()" class="btn btn-sm btn-neutral gap-1.5">
-                            <svg xmlns="http://w3.org" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                             </svg>
                             Imprimir
@@ -292,6 +307,7 @@
             const alumnosData = <?= json_encode($alumnos, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
             const gradoActual = "<?= esc($grado, 'js') ?>";
             const grupoActual = "<?= esc($grupo, 'js') ?>";
+            const grupoArchivo = "<?= esc(str_replace(' ', '_', $grupoEtiqueta), 'js') ?>";
 
             // Estado independiente para Alumno y Tutor
             let targetActual = 'alumno';
@@ -315,19 +331,16 @@
             function cambiarTabFormato(nuevoTarget) {
                 targetActual = nuevoTarget;
 
-                // Actualizar estilos de pestañas
                 document.getElementById('tab_alumno').classList.toggle('tab-active', nuevoTarget === 'alumno');
                 document.getElementById('tab_tutor').classList.toggle('tab-active', nuevoTarget === 'tutor');
                 document.getElementById('etiqueta_target').textContent = (nuevoTarget === 'alumno') ? 'Alumno' : 'Tutor Principal';
                 document.getElementById('lbl_btn_copiar').textContent = (nuevoTarget === 'alumno') ? 'Alumnos' : 'Tutores';
 
-                // Si cambia a Tutor, marcar automáticamente la casilla de Nombre del Tutor para ver cambios en vivo
                 if (nuevoTarget === 'tutor') {
                     const chkTutor = document.getElementById('chk_tutor');
                     if (!chkTutor.checked) chkTutor.checked = true;
                 }
 
-                // Cargar valores guardados en los controles de la UI
                 const cfg = configFormato[nuevoTarget];
                 document.querySelector(`input[name="opt_split"][value="${cfg.split}"]`).checked = true;
                 document.querySelector(`input[name="opt_case"][value="${cfg.case}"]`).checked = true;
@@ -425,7 +438,6 @@
                 const cfgAlumno = configFormato.alumno;
                 const cfgTutor  = configFormato.tutor;
 
-                // 1. Encabezados
                 let headHtml = '<tr><th class="w-10 text-center">#</th>';
 
                 if (cfgAlumno.split === 'separated') {
@@ -455,7 +467,6 @@
                 headHtml += '</tr>';
                 thead.innerHTML = headHtml;
 
-                // 2. Filas
                 let bodyHtml = '';
                 alumnosData.forEach((alumno, index) => {
                     bodyHtml += `<tr class="hover"><td class="text-center font-medium text-base-content/60">${index + 1}</td>`;
@@ -590,7 +601,7 @@
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.href = url;
-                link.setAttribute('download', `Lista_${gradoActual}${grupoActual}.csv`);
+                link.setAttribute('download', `Lista_${gradoActual}${grupoArchivo}.csv`);
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);

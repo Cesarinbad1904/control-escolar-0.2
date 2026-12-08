@@ -1,12 +1,15 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('contenido') ?>
+
+<?php helper('grupos'); ?>
+
 <div class="container mx-auto px-4 py-8 max-w-3xl">
 
     <!-- Alertas de Éxito o Errores de Validación -->
     <?php if (session()->getFlashdata('success')): ?>
         <div role="alert" class="alert alert-success shadow-md mb-6">
-            <svg xmlns="http://w3.org" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <span><?= esc(session()->getFlashdata('success')) ?></span>
@@ -15,7 +18,7 @@
 
     <?php if (session()->getFlashdata('errors')): ?>
         <div role="alert" class="alert alert-error shadow-md mb-6">
-            <svg xmlns="http://w3.org" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <div>
@@ -36,7 +39,7 @@
             <!-- Encabezado -->
             <div class="flex items-center gap-3 border-b border-base-200 pb-4 mb-6">
                 <div class="p-3 bg-primary/10 text-primary rounded-xl">
-                    <svg xmlns="http://w3.org" class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
                     </svg>
                 </div>
@@ -147,13 +150,7 @@
                             <span class="label-text font-semibold">GRUPO (OPCIONAL)</span>
                         </label>
                         <select id="grupo" name="grupo" class="select select-bordered w-full focus:select-primary">
-                            <option value="" <?= old('grupo') === '' ? 'selected' : '' ?>>Sin asignar</option>
-                            <option value="A" <?= old('grupo') === 'A' ? 'selected' : '' ?>>Grupo A</option>
-                            <option value="B" <?= old('grupo') === 'B' ? 'selected' : '' ?>>Grupo B</option>
-                            <option value="C" <?= old('grupo') === 'C' ? 'selected' : '' ?>>Grupo C</option>
-                            <option value="D" <?= old('grupo') === 'D' ? 'selected' : '' ?>>Grupo D</option>
-                            <option value="E" <?= old('grupo') === 'E' ? 'selected' : '' ?>>Grupo E</option>
-                            <option value="F" <?= old('grupo') === 'F' ? 'selected' : '' ?>>Grupo F</option>
+                            <?= opciones_grupo_select(old('grupo', GRUPO_SIN_ASIGNAR), null, true, 'Sin asignar') ?>
                         </select>
                     </div>
 
@@ -203,7 +200,7 @@
                         Cancelar
                     </a>
                     <button type="submit" class="btn btn-success text-white px-8 gap-2">
-                        <svg xmlns="http://w3.org" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                         </svg>
                         INGRESAR
@@ -233,7 +230,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     selectMovimiento.addEventListener('change', toggleFechaAlta);
-    toggleFechaAlta(); // Ejecutar al cargar por si hubo error de validación y regresó con old('mov_i') === 'A'
+    toggleFechaAlta();
 });
 </script>
 <?= $this->endSection() ?>

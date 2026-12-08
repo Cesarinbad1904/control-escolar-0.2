@@ -17,8 +17,9 @@ class DatabaseSeeder extends Seeder
         $db->table('calificaciones')->truncate();
         $db->table('historial_medico')->truncate();
         $db->table('tutores')->truncate();
-        $db->table('alumnos_inscritos')->truncate();
-
+        $db->table('alumnos_inscritos')->truncate(); // Padre de tutores, historial_medico y calificaciones
+        
+       
         // 3. Reactivar la revisión de llaves foráneas
         $db->enableForeignKeyChecks();
 
@@ -27,6 +28,9 @@ class DatabaseSeeder extends Seeder
         $this->call('TutoresSeeder');
         $this->call('HistorialMedicoSeeder');
         $this->call('CalificacionesSeeder');
+
+       
+
     }
 }
 

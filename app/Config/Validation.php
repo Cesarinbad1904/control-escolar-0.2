@@ -1006,9 +1006,9 @@ class Validation extends BaseConfig
 
         'grupo' => [
             'label' => 'Grupo', 
-            'rules' => ['permit_empty', 'max_length[5]'],
+            'rules' => ['permit_empty', 'max_length[15]'],
             'errors' => [
-                'max_length' => 'El campo {field} no puede exceder los 5 caracteres.'
+                'max_length' => 'El campo {field} no puede exceder los 15 caracteres.'
             ]
         ], 
 

@@ -2,17 +2,19 @@
 
 <?= $this->section('contenido') ?>
 
+<?php helper('grupos'); ?>
+
 <!-- Alertas Flash de Confirmación o Error -->
 <?php if (session()->getFlashdata('success')): ?>
     <div role="alert" class="alert alert-success mb-4 shadow-sm">
-        <svg xmlns="http://w3.org" class="stroke-current shrink-0 h-5 w-5" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-5 w-5" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
         <span><?= esc(session()->getFlashdata('success')) ?></span>
     </div>
 <?php endif; ?>
 
 <?php if (session()->getFlashdata('error')): ?>
     <div role="alert" class="alert alert-error mb-4 shadow-sm">
-        <svg xmlns="http://w3.org" class="stroke-current shrink-0 h-5 w-5" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-5 w-5" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
         <span><?= esc(session()->getFlashdata('error')) ?></span>
     </div>
 <?php endif; ?>
@@ -26,7 +28,7 @@
             <div class="form-control flex-1">
                 <label class="label py-1"><span class="label-text text-xs font-semibold">Buscar Alumno</span></label>
                 <label class="input input-bordered input-sm flex items-center gap-2">
-                    <svg xmlns="http://w3.org" viewBox="0 0 16 16" fill="currentColor" class="w-4 h-4 opacity-70"><path fill-rule="evenodd" d="M9.965 11.026a5 5 0 1 1 1.06-1.06l2.755 2.754a.75.75 0 1 1-1.06 1.06l-2.755-2.754ZM10.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z" clip-rule="evenodd" /></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-4 h-4 opacity-70"><path fill-rule="evenodd" d="M9.965 11.026a5 5 0 1 1 1.06-1.06l2.755 2.754a.75.75 0 1 1-1.06 1.06l-2.755-2.754ZM10.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z" clip-rule="evenodd" /></svg>
                     <input type="text" name="q" value="<?= esc($filtros['q']) ?>" class="grow" placeholder="Buscar por CURP, nombre o apellidos..." />
                 </label>
             </div>
@@ -42,16 +44,20 @@
                 </select>
             </div>
 
-            <!-- Filtro Grupo -->
-            <div class="form-control w-full lg:w-32">
+            <!-- Filtro Grupo (según tope de la escuela) -->
+            <?php $grupoFiltroActual = $filtros['grupo'] !== '' ? normalizar_grupo($filtros['grupo']) : ''; ?>
+            <div class="form-control w-full lg:w-36">
                 <label class="label py-1"><span class="label-text text-xs font-semibold">Grupo</span></label>
                 <select name="grupo" class="select select-bordered select-sm">
-                    <option value="">Todos</option>
-                    <?php foreach ($gruposDisponibles as $grp): ?>
-                        <option value="<?= esc($grp->grupo) ?>" <?= $filtros['grupo'] === $grp->grupo ? 'selected' : '' ?>>
-                            Grupo <?= esc($grp->grupo) ?>
+                    <option value="" <?= $grupoFiltroActual === '' ? 'selected' : '' ?>>Todos</option>
+                    <?php foreach (letras_grupo_escuela() as $letra): ?>
+                        <option value="<?= esc($letra) ?>" <?= $grupoFiltroActual === $letra ? 'selected' : '' ?>>
+                            Grupo <?= esc($letra) ?>
                         </option>
                     <?php endforeach; ?>
+                    <option value="<?= esc(GRUPO_SIN_ASIGNAR) ?>" <?= $grupoFiltroActual === GRUPO_SIN_ASIGNAR ? 'selected' : '' ?>>
+                        Sin asignar
+                    </option>
                 </select>
             </div>
 
@@ -114,6 +120,8 @@
                                 $nombreCompleto = $alumno->nombre_alumno . ' ' . $alumno->primer_apellido_alumno . ' ' . $alumno->segundo_apellido_alumno;
                                 $esBaja = ($alumno->mov_f === 'B');
                                 $esAlta = (!$esBaja && $alumno->mov_i === 'A');
+                                $grupoNorm = normalizar_grupo($alumno->grupo);
+                                $grupoTexto = ($grupoNorm === GRUPO_SIN_ASIGNAR) ? 'Sin asignar' : $grupoNorm;
                             ?>
                             <tr class="hover <?= $esBaja ? 'opacity-70' : '' ?>">
                                 <!-- Nombre con iniciales -->
@@ -136,19 +144,18 @@
 
                                 <!-- Grado y Grupo -->
                                 <td class="text-center">
-                                    <span class="badge badge-info badge-outline badge-sm font-bold">
-                                        <?= esc($alumno->grado) ?>° <?= esc($alumno->grupo) ?>
+                                    <span class="badge <?= $grupoNorm === GRUPO_SIN_ASIGNAR ? 'badge-warning' : 'badge-info' ?> badge-outline badge-sm font-bold">
+                                        <?= esc($alumno->grado) ?>° <?= esc($grupoTexto) ?>
                                     </span>
                                 </td>
 
-
                                 <!-- Enlace al Expediente Completo -->
-                                    <td class="text-center print:hidden">
-                                        <a href="<?= site_url('direccion/alumnos/ver/' . $alumno->id_alumno) ?>"
-                                           class="btn btn-xs btn-outline btn-primary">
-                                            Exp.
-                                        </a>
-                                    </td>
+                                <td class="text-center print:hidden">
+                                    <a href="<?= site_url('direccion/alumnos/ver/' . $alumno->id_alumno) ?>"
+                                       class="btn btn-xs btn-outline btn-primary">
+                                        Exp.
+                                    </a>
+                                </td>
 
                                 <!-- Badge de Movimiento -->
                                 <td class="text-center">
@@ -160,9 +167,7 @@
                                         <span class="badge badge-success badge-sm font-semibold text-white">I</span>
                                     <?php endif; ?>
                                 </td>
-                                
 
- 
                                 <!-- Fecha del último movimiento -->
                                 <td class="text-center text-xs text-base-content/70 tabular-nums">
                                     <?php if ($esBaja && !empty($alumno->fecha_baja)): ?>
@@ -174,54 +179,48 @@
                                     <?php endif; ?>
                                 </td>
 
-
                                 <td class="text-center">
-                                <!-- Badge de constancia de calificaciones -->
-                                   <a href="<?= site_url('direccion/constancias/calificaciones/' . $alumno->id_alumno) ?>"
-                                        class="btn btn-xs btn-outline btn-neutral gap-1" >
-                                            📄 C. C.
-                                   </a>
+                                    <a href="<?= site_url('direccion/constancias/calificaciones/' . $alumno->id_alumno) ?>"
+                                       class="btn btn-xs btn-outline btn-neutral gap-1">
+                                        📄 C. C.
+                                    </a>
                                 </td>
 
-
                                 <td class="text-center">
-                                <!-- Badge de constancia de inscripciones -->
-                                   <a href="<?= site_url('direccion/constancias/inscripcion/' . $alumno->id_alumno) ?>"
-                                        class="btn btn-xs btn-outline btn-warning gap-1" >
-                                            📄 C. I.
-                                   </a>
+                                    <a href="<?= site_url('direccion/constancias/inscripcion/' . $alumno->id_alumno) ?>"
+                                       class="btn btn-xs btn-outline btn-warning gap-1">
+                                        📄 C. I.
+                                    </a>
                                 </td>
-
 
                                 <!-- Columna Ficha de inscripción -->
-                                    <td class="text-center print:hidden">
-                                        <a href="<?= site_url('pdf/ficha_inscripcion/' . $alumno->curp) ?>"
-                                        class="btn btn-xs btn-outline btn-success gap-1"
-                                        title="Descargar Ficha de Inscripción en PDF">
-                                            📄 F. I.
-                                        </a>
-                                    </td>
+                                <td class="text-center print:hidden">
+                                    <a href="<?= site_url('pdf/ficha_inscripcion/' . $alumno->curp) ?>"
+                                       class="btn btn-xs btn-outline btn-success gap-1"
+                                       title="Descargar Ficha de Inscripción en PDF">
+                                        📄 F. I.
+                                    </a>
+                                </td>
 
-                                    <!-- Nueva Columna: Historial Médico PDF -->
-                                    <td class="text-center print:hidden">
-                                        <a href="<?= site_url('pdf/historial_medico/' . $alumno->curp) ?>"
-                                        class="btn btn-xs btn-outline btn-error gap-1"
-                                        title="Descargar Historial Médico en PDF">
-                                            🩺 H. M.
-                                        </a>
-                                    </td>
+                                <!-- Nueva Columna: Historial Médico PDF -->
+                                <td class="text-center print:hidden">
+                                    <a href="<?= site_url('pdf/historial_medico/' . $alumno->curp) ?>"
+                                       class="btn btn-xs btn-outline btn-error gap-1"
+                                       title="Descargar Historial Médico en PDF">
+                                        🩺 H. M.
+                                    </a>
+                                </td>
 
-                                    <!-- Nueva Columna: Edición completa -->
-                                    <td class="text-center print:hidden">
-                                        <a href="<?= site_url('direccion/alumnos/edit/' . $alumno->id_alumno) ?>"
-                                        class="btn btn-xs btn-outline btn-neutral gap-1"
-                                        title="Edición completa">
-                                            Editar
-                                        </a>
-                                    </td>
+                                <!-- Nueva Columna: Edición completa -->
+                                <td class="text-center print:hidden">
+                                    <a href="<?= site_url('direccion/alumnos/edit/' . $alumno->id_alumno) ?>"
+                                       class="btn btn-xs btn-outline btn-neutral gap-1"
+                                       title="Edición completa">
+                                        Editar
+                                    </a>
+                                </td>
 
-
-             <!-- Acciones -->
+                                <!-- Acciones -->
                                 <td class="text-right">
                                     <div class="join">
                                         <button type="button"
@@ -237,7 +236,7 @@
                                     </div>
                                 </td>
 
-                               <!-- Columna Extra: Editar Grado y Grupo -->
+                                <!-- Columna Extra: Editar Grado y Grupo -->
                                 <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
                                 <td class="text-center">
                                     <button type="button"
@@ -246,13 +245,12 @@
                                             data-nombre="<?= esc($nombreCompleto) ?>"
                                             data-curp="<?= esc($alumno->curp) ?>"
                                             data-grado="<?= esc($alumno->grado) ?>"
-                                            data-grupo="<?= esc($alumno->grupo) ?>"
+                                            data-grupo="<?= esc($grupoNorm) ?>"
                                             class="btn btn-xs btn-outline btn-secondary">
                                         Grado / Grupo
                                     </button>
                                 </td>
                                 <?php endif; ?>
-
 
                                 <!-- Columna Extra: Eliminar Definitivamente -->
                                 <?php if(session()->get('direccion_usuario') === 'root' || session()->get('direccion_usuario') === 'admin'): ?> 
@@ -267,13 +265,11 @@
                                     </button>
                                 </td>
                                 <?php endif; ?>
-
-                                
                             </tr>
                         <?php endforeach; ?>
                     <?php else: ?>
                         <tr>
-                            <td colspan="13" class="text-center py-8 text-base-content/60">
+                            <td colspan="14" class="text-center py-8 text-base-content/60">
                                 No se encontraron alumnos con los filtros seleccionados.
                             </td>
                         </tr>
@@ -344,7 +340,6 @@
     </form>
 </dialog>
 
-
 <!-- Modal 2: Editar Grado y Grupo -->
 <dialog id="modal_grado_grupo" class="modal">
     <div class="modal-box">
@@ -375,7 +370,9 @@
 
                 <div>
                     <label for="gg_grupo" class="block text-sm font-semibold mb-1">Grupo</label>
-                    <input type="text" name="grupo" id="gg_grupo" maxlength="5" placeholder="Ej. A, B, 102-A" class="input input-bordered input-sm w-full uppercase" required />
+                    <select name="grupo" id="gg_grupo" class="select select-bordered select-sm w-full" required>
+                        <?= opciones_grupo_select(null, null, true, 'Sin asignar') ?>
+                    </select>
                 </div>
             </div>
 
@@ -390,7 +387,6 @@
     </form>
 </dialog>
 
-
 <!-- Modal 3: Confirmar Eliminación Definitiva -->
 <dialog id="modal_eliminar" class="modal">
     <div class="modal-box border-t-4 border-error">
@@ -399,7 +395,7 @@
         </form>
         
         <h3 class="font-bold text-lg text-error flex items-center gap-2">
-            <svg xmlns="http://w3.org" class="h-6 w-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
             ¿Eliminar alumno definitivamente?
@@ -454,11 +450,17 @@ function abrirModalGradoGrupo(btn) {
     document.getElementById('gg_nombre').textContent = btn.dataset.nombre;
     document.getElementById('gg_curp').textContent = btn.dataset.curp;
     document.getElementById('gg_grado').value = btn.dataset.grado;
-    document.getElementById('gg_grupo').value = btn.dataset.grupo;
+
+    const grupoRaw = (btn.dataset.grupo || '').trim();
+    const grupoNormalizado = (grupoRaw === '' || grupoRaw.toLowerCase() === 'sin asignar')
+        ? 'sin asignar'
+        : grupoRaw.toUpperCase();
+
+    const selectGrupo = document.getElementById('gg_grupo');
+    selectGrupo.value = grupoNormalizado;
 
     document.getElementById('modal_grado_grupo').showModal();
 }
-
 
 function abrirModalEliminar(btn) {
     document.getElementById('del_id_alumno').value = btn.dataset.id;
@@ -467,6 +469,5 @@ function abrirModalEliminar(btn) {
 
     document.getElementById('modal_eliminar').showModal();
 }
-
 </script>
 <?= $this->endSection() ?>

@@ -161,35 +161,46 @@ class AlumnosController extends BaseController
 
 
 
-        public function actualizarGradoGrupo()
-    {
-        $rules = [
-            'id_alumno' => 'required|is_natural_no_zero',
-            'grado'     => 'required|max_length[1]',
-            'grupo'     => 'required|max_length[5]',
-        ];
+       public function actualizarGradoGrupo()
+{
+    helper('grupos');
 
-        if (!$this->validate($rules)) {
-            return redirect()->back()->with('error', 'Por favor selecciona un grado y escribe un grupo válido.');
-        }
+    $rules = [
+        'id_alumno' => 'required|is_natural_no_zero',
+        'grado'     => 'required|in_list[1,2,3,4,5,6]',
+        'grupo'     => 'required|max_length[15]',
+    ];
 
-        $alumnoModel = new AlumnoModel();
-        $idAlumno    = $this->request->getPost('id_alumno');
-        $grado       = trim((string) $this->request->getPost('grado'));
-        $grupo       = strtoupper(trim((string) $this->request->getPost('grupo')));
-
-        if (!$alumnoModel->find($idAlumno)) {
-            return redirect()->back()->with('error', 'El alumno seleccionado no existe.');
-        }
-
-        // Asegúrate de tener 'grado' y 'grupo' en $allowedFields de AlumnoModel
-        $alumnoModel->update($idAlumno, [
-            'grado' => $grado,
-            'grupo' => $grupo,
-        ]);
-
-        return redirect()->back()->with('success', "Grado y grupo actualizados correctamente a {$grado}° {$grupo}.");
+    if (! $this->validate($rules)) {
+        return redirect()->back()->withInput()->with('error', 'Por favor selecciona un grado y un grupo válido.');
     }
+
+    $alumnoModel = new AlumnoModel();
+    $idAlumno    = (int) $this->request->getPost('id_alumno');
+    $grado       = trim((string) $this->request->getPost('grado'));
+    $grupo       = normalizar_grupo($this->request->getPost('grupo'));
+
+    if (! grupo_es_valido($grupo)) {
+        return redirect()->back()->withInput()->with('error', 'El grupo seleccionado no está permitido para esta escuela.');
+    }
+
+    if (! $alumnoModel->find($idAlumno)) {
+        return redirect()->back()->with('error', 'El alumno seleccionado no existe.');
+    }
+
+    // Asegúrate de tener 'grado' y 'grupo' en $allowedFields de AlumnoModel
+    $alumnoModel->update($idAlumno, [
+        'grado' => $grado,
+        'grupo' => $grupo,
+    ]);
+
+    $textoGrupo = ($grupo === GRUPO_SIN_ASIGNAR) ? 'Sin asignar' : $grupo;
+
+    return redirect()->back()->with(
+        'success',
+        "Grado y grupo actualizados correctamente a {$grado}° {$textoGrupo}."
+    );
+}
 
 
 
@@ -284,121 +295,145 @@ class AlumnosController extends BaseController
 
 
 // === Método consulta alumnos por grupo ===================
-    public function porGrupo()
-    {
-        $alumnoModel = new AlumnoModel();
-        $escuelaModel = new EscuelaModel();
-        
-        // Buscar los datos de la escuela
-        $escuela = $escuelaModel->where('id_escuela', 1)->first();
+   public function porGrupo()
+{
+    helper('grupos');
 
-        $db = \Config\Database::connect();
+    $alumnoModel  = new AlumnoModel();
+    $escuelaModel = new EscuelaModel();
 
-        $gradosDisponibles = $db->table('alumnos_inscritos')
-            ->select('grado')
-            ->distinct()
-            ->orderBy('grado', 'ASC')
-            ->get()
-            ->getResult();
+    // Buscar los datos de la escuela
+    $escuela = $escuelaModel->where('id_escuela', 1)->first();
 
-        $gruposDisponibles = $db->table('alumnos_inscritos')
-            ->select('grupo')
-            ->distinct()
-            ->orderBy('grupo', 'ASC')
-            ->get()
-            ->getResult();
+    // Si la tabla escuela tiene una columna con el tope de letra, puedes pasarla aquí;
+    // mientras tanto usa la constante GRUPO_LETRA_MAXIMA_ESCUELA (ej. 'F').
+    $maxLetraEscuela = $escuela->letra_max_grupo ?? null;
 
-        $gradoSeleccionado = $this->request->getGet('grado');
-        $grupoSeleccionado = $this->request->getGet('grupo');
+    $db = \Config\Database::connect();
 
-        $alumnos = [];
-        $resumen = ['total' => 0, 'hombres' => 0, 'mujeres' => 0];
+    $gradosDisponibles = $db->table('alumnos_inscritos')
+        ->select('grado')
+        ->distinct()
+        ->where('grado IS NOT NULL')
+        ->where('grado !=', '')
+        ->orderBy('grado', 'ASC')
+        ->get()
+        ->getResult();
 
-        if (!empty($gradoSeleccionado) && !empty($grupoSeleccionado)) {
-            // 1. Traemos a los alumnos del grupo junto con la CURP de su tutor principal
-            $alumnos = $alumnoModel
-                ->select('alumnos_inscritos.*, tutores.curp_tutor, tutores.nombre_tutor, tutores.primer_apellido_tutor')
-                ->join('tutores', 'tutores.id_alumno = alumnos_inscritos.id_alumno', 'left')
-                ->where('alumnos_inscritos.grado', $gradoSeleccionado)
-                ->where('alumnos_inscritos.grupo', $grupoSeleccionado)
+    // Letras permitidas según la escuela (A..tope) + 'sin asignar'
+    $gruposDisponibles = letras_grupo_escuela($maxLetraEscuela);
+    $gruposDisponibles[] = GRUPO_SIN_ASIGNAR;
+
+    $gradoSeleccionadoRaw = trim((string) $this->request->getGet('grado'));
+    $grupoSeleccionadoRaw = trim((string) $this->request->getGet('grupo'));
+
+    $gradoSeleccionado = $gradoSeleccionadoRaw !== '' ? $gradoSeleccionadoRaw : null;
+    $grupoSeleccionado = $grupoSeleccionadoRaw !== '' ? normalizar_grupo($grupoSeleccionadoRaw) : null;
+
+    // Validar que el grupo pertenezca a las opciones disponibles (A..tope o 'sin asignar')
+    if ($grupoSeleccionado !== null && ! grupo_es_valido($grupoSeleccionado, $maxLetraEscuela, true)) {
+        $grupoSeleccionado = null;
+    }
+
+    $alumnos = [];
+    $resumen = ['total' => 0, 'hombres' => 0, 'mujeres' => 0];
+
+    if (! empty($gradoSeleccionado) && ! empty($grupoSeleccionado)) {
+        // 1. Traemos a los alumnos del grupo junto con la CURP de su tutor principal
+        $queryAlumnos = $alumnoModel
+            ->select('alumnos_inscritos.*, tutores.curp_tutor, tutores.nombre_tutor, tutores.primer_apellido_tutor')
+            ->join('tutores', 'tutores.id_alumno = alumnos_inscritos.id_alumno', 'left')
+            ->where('alumnos_inscritos.grado', $gradoSeleccionado);
+
+        if ($grupoSeleccionado === GRUPO_SIN_ASIGNAR) {
+            $queryAlumnos->groupStart()
+                ->where('LOWER(TRIM(alumnos_inscritos.grupo))', GRUPO_SIN_ASIGNAR)
+                ->orWhere('alumnos_inscritos.grupo IS NULL')
+                ->orWhere('TRIM(alumnos_inscritos.grupo)', '')
+            ->groupEnd();
+        } else {
+            $queryAlumnos->where('UPPER(TRIM(alumnos_inscritos.grupo))', $grupoSeleccionado);
+        }
+
+        $alumnos = $queryAlumnos
+            ->groupStart()
+                ->where('alumnos_inscritos.mov_f !=', 'B') // No se seleccionan las bajas
+                ->orWhere('alumnos_inscritos.mov_f', null)
+            ->groupEnd()
+            ->orderBy('alumnos_inscritos.primer_apellido_alumno', 'ASC')
+            ->orderBy('alumnos_inscritos.segundo_apellido_alumno', 'ASC')
+            ->orderBy('alumnos_inscritos.nombre_alumno', 'ASC')
+            ->findAll();
+
+        // 2. Recopilamos todas las CURP de tutores de este salón (sin duplicados ni vacíos)
+        $curpsTutores = [];
+        foreach ($alumnos as $al) {
+            $al->grupo = normalizar_grupo($al->grupo);
+            $resumen['total']++;
+            if ($al->sexo_alumno === 'HOMBRE') {
+                $resumen['hombres']++;
+            } elseif ($al->sexo_alumno === 'MUJER') {
+                $resumen['mujeres']++;
+            }
+
+            if (! empty($al->curp_tutor)) {
+                $curpsTutores[] = $al->curp_tutor;
+            }
+        }
+        $curpsTutores = array_unique($curpsTutores);
+
+        // 3. Buscamos en toda la escuela qué alumnos activos comparten alguna de esas CURP de tutor
+        $hermanosPorTutor = [];
+        if (! empty($curpsTutores)) {
+            $coincidencias = $db->table('tutores')
+                ->select('tutores.curp_tutor, alumnos_inscritos.id_alumno, alumnos_inscritos.nombre_alumno, alumnos_inscritos.primer_apellido_alumno, alumnos_inscritos.segundo_apellido_alumno, alumnos_inscritos.grado, alumnos_inscritos.grupo')
+                ->join('alumnos_inscritos', 'alumnos_inscritos.id_alumno = tutores.id_alumno')
+                ->whereIn('tutores.curp_tutor', $curpsTutores)
                 ->groupStart()
-                    ->where('alumnos_inscritos.mov_f !=', 'B') // No se seleccionan las bajas
+                    ->where('alumnos_inscritos.mov_f !=', 'B')
                     ->orWhere('alumnos_inscritos.mov_f', null)
                 ->groupEnd()
-                ->orderBy('alumnos_inscritos.primer_apellido_alumno', 'ASC')
-                ->orderBy('alumnos_inscritos.segundo_apellido_alumno', 'ASC')
-                ->orderBy('alumnos_inscritos.nombre_alumno', 'ASC')
-                ->findAll();
+                ->orderBy('alumnos_inscritos.grado', 'ASC')
+                ->orderBy('alumnos_inscritos.grupo', 'ASC')
+                ->get()
+                ->getResult();
 
-            // 2. Recopilamos todas las CURP de tutores de este salón (sin duplicados ni vacíos)
-            $curpsTutores = [];
-            foreach ($alumnos as $al) {
-                $resumen['total']++;
-                if ($al->sexo_alumno === 'HOMBRE') {
-                    $resumen['hombres']++;
-                } elseif ($al->sexo_alumno === 'MUJER') {
-                    $resumen['mujeres']++;
-                }
-
-                if (!empty($al->curp_tutor)) {
-                    $curpsTutores[] = $al->curp_tutor;
-                }
+            foreach ($coincidencias as $item) {
+                $hermanosPorTutor[$item->curp_tutor][] = $item;
             }
-            $curpsTutores = array_unique($curpsTutores);
+        }
 
-            // 3. Buscamos en toda la escuela qué alumnos activos comparten alguna de esas CURP de tutor
-            $hermanosPorTutor = [];
-            if (!empty($curpsTutores)) {
-                $coincidencias = $db->table('tutores')
-                    ->select('tutores.curp_tutor, alumnos_inscritos.id_alumno, alumnos_inscritos.nombre_alumno, alumnos_inscritos.primer_apellido_alumno, alumnos_inscritos.segundo_apellido_alumno, alumnos_inscritos.grado, alumnos_inscritos.grupo')
-                    ->join('alumnos_inscritos', 'alumnos_inscritos.id_alumno = tutores.id_alumno')
-                    ->whereIn('tutores.curp_tutor', $curpsTutores)
-                    ->groupStart()
-                        ->where('alumnos_inscritos.mov_f !=', 'B')
-                        ->orWhere('alumnos_inscritos.mov_f', null)
-                    ->groupEnd()
-                    ->orderBy('alumnos_inscritos.grado', 'ASC')
-                    ->orderBy('alumnos_inscritos.grupo', 'ASC')
-                    ->get()
-                    ->getResult();
-
-                foreach ($coincidencias as $item) {
-                    $hermanosPorTutor[$item->curp_tutor][] = $item;
-                }
-            }
-
-            // 4. Asignamos a cada alumno su arreglo de hermanos (excluyéndose a sí mismo)
-            foreach ($alumnos as $al) {
-                $al->hermanos = [];
-                if (!empty($al->curp_tutor) && isset($hermanosPorTutor[$al->curp_tutor])) {
-                    foreach ($hermanosPorTutor[$al->curp_tutor] as $posibleHermano) {
-                        if ((int) $posibleHermano->id_alumno !== (int) $al->id_alumno) {
-                            $al->hermanos[] = [
-                                'nombre' => "{$posibleHermano->nombre_alumno} {$posibleHermano->primer_apellido_alumno} {$posibleHermano->segundo_apellido_alumno}",
-                                'grado'  => $posibleHermano->grado,
-                                'grupo'  => $posibleHermano->grupo,
-                            ];
-                        }
+        // 4. Asignamos a cada alumno su arreglo de hermanos (excluyéndose a sí mismo)
+        foreach ($alumnos as $al) {
+            $al->hermanos = [];
+            if (! empty($al->curp_tutor) && isset($hermanosPorTutor[$al->curp_tutor])) {
+                foreach ($hermanosPorTutor[$al->curp_tutor] as $posibleHermano) {
+                    if ((int) $posibleHermano->id_alumno !== (int) $al->id_alumno) {
+                        $grupoHermano = normalizar_grupo($posibleHermano->grupo);
+                        $al->hermanos[] = [
+                            'nombre' => "{$posibleHermano->nombre_alumno} {$posibleHermano->primer_apellido_alumno} {$posibleHermano->segundo_apellido_alumno}",
+                            'grado'  => $posibleHermano->grado,
+                            'grupo'  => $grupoHermano === GRUPO_SIN_ASIGNAR ? 'Sin asignar' : $grupoHermano,
+                        ];
                     }
                 }
             }
-
-            
         }
-
-        $data = [
-            'titulo'            => 'Consulta de Alumnos por Grupo',
-            'gradosDisponibles' => $gradosDisponibles,
-            'gruposDisponibles' => $gruposDisponibles,
-            'gradoSeleccionado' => $gradoSeleccionado,
-            'grupoSeleccionado' => $grupoSeleccionado,
-            'alumnos'           => $alumnos,
-            'resumen'           => $resumen,
-            'escuela'           => $escuela
-        ];
-
-        return view('direccion/alumnos/por_grupo', $data);
     }
+
+    $data = [
+        'titulo'            => 'Consulta de Alumnos por Grupo',
+        'gradosDisponibles' => $gradosDisponibles,
+        'gruposDisponibles' => $gruposDisponibles,
+        'gradoSeleccionado' => $gradoSeleccionado,
+        'grupoSeleccionado' => $grupoSeleccionado,
+        'alumnos'           => $alumnos,
+        'resumen'           => $resumen,
+        'escuela'           => $escuela,
+    ];
+
+    return view('direccion/alumnos/por_grupo', $data);
+}
 
 
 

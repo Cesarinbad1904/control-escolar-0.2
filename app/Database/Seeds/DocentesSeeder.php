@@ -14,8 +14,10 @@ class DocentesSeeder extends Seeder
         $db           = \Config\Database::connect();
         $builder      = $db->table('docentes');
 
-        // Limpia la tabla antes de insertar los datos de prueba
+        // Limpia la tabla antes de insertar los datos de prueba (evita error por FK de archivos_compartidos)
+        $db->query('SET FOREIGN_KEY_CHECKS=0');
         $builder->truncate();
+        $db->query('SET FOREIGN_KEY_CHECKS=1');
 
         $entidadesCurp = [
             'AS', 'BC', 'BS', 'CC', 'CS', 'CH', 'CL', 'CM', 'DF', 'DG',

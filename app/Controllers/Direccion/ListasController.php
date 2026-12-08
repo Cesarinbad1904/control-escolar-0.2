@@ -8,15 +8,23 @@ class ListasController extends BaseController
 {
     public function generador()
     {
-        $grado = $this->request->getGet('grado');
-        $grupo = $this->request->getGet('grupo');
+        helper('grupos');
 
-        $alumnos = [];
-        $busquedaRealizada = (!empty($grado) && !empty($grupo));
+        $gradoRaw = trim((string)$this->request->getGet('grado'));
+        $grupoRaw = trim((string)$this->request->getGet('grupo'));
 
-        if ($busquedaRealizada) {
-            $db = \Config\Database::connect();
-            $builder = $db->table('alumnos_inscritos a');
+        $grado = $gradoRaw !== '' ?$gradoRaw : null;
+        $grupo = $grupoRaw !== '' ? normalizar_grupo($grupoRaw) : null;
+
+        if ($grupo !== null && ! grupo_es_valido($grupo, null, true)) {$grupo = null;
+        }
+
+        $gruposDisponibles = letras_grupo_escuela();$gruposDisponibles[] = GRUPO_SIN_ASIGNAR;
+
+        $alumnos           = [];$busquedaRealizada = ($grado !== null &&$grupo !== null);
+
+        if ($busquedaRealizada) {$db      = \Config\Database::connect();
+            $builder =$db->table('alumnos_inscritos a');
 
             $builder->select([
                 'a.id_alumno',
@@ -39,14 +47,22 @@ class ListasController extends BaseController
                 't.parentesco_tutor',
                 'h.tipo_sangre',
                 'h.alergia_medicamento',
-                'h.alergia_alimento'
+                'h.alergia_alimento',
             ]);
 
-            $builder->join('tutores t', 't.id_alumno = a.id_alumno', 'left');
-            $builder->join('historial_medico h', 'h.id_alumno = a.id_alumno', 'left');
+            $builder->join('tutores t', 't.id_alumno = a.id_alumno', 'left');$builder->join('historial_medico h', 'h.id_alumno = a.id_alumno', 'left');
 
-            $builder->where('a.grado', $grado);
-            $builder->where('a.grupo', $grupo);
+            $builder->where('a.grado',$grado);
+
+            if ($grupo === GRUPO_SIN_ASIGNAR) {$builder->groupStart()
+                    ->where('LOWER(TRIM(a.grupo))', GRUPO_SIN_ASIGNAR)
+                    ->orWhere('a.grupo IS NULL')
+                    ->orWhere('TRIM(a.grupo)', '')
+                ->groupEnd();
+            } else {
+                $builder->where('UPPER(TRIM(a.grupo))',$grupo);
+            }
+
             // Excluir bajas si mov_f tiene 'B'
             $builder->groupStart()
                 ->where('a.mov_f IS NULL')
@@ -54,16 +70,16 @@ class ListasController extends BaseController
             ->groupEnd();
 
             $builder->orderBy('a.primer_apellido_alumno', 'ASC');
-            $builder->orderBy('a.segundo_apellido_alumno', 'ASC');
-            $builder->orderBy('a.nombre_alumno', 'ASC');
+            $builder->orderBy('a.segundo_apellido_alumno', 'ASC');$builder->orderBy('a.nombre_alumno', 'ASC');
 
-            $alumnos = $builder->get()->getResultArray();
+            $alumnos =$builder->get()->getResultArray();
         }
 
         $data = [
             'titulo'            => 'Generador de Listas Personalizadas',
             'grado'             => $grado,
             'grupo'             => $grupo,
+            'gruposDisponibles' => $gruposDisponibles,
             'alumnos'           => $alumnos,
             'busquedaRealizada' => $busquedaRealizada,
         ];

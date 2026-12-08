@@ -1,6 +1,12 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('contenido') ?>
+
+<?php
+helper('grupos');
+$grupoTexto = ($grupo === GRUPO_SIN_ASIGNAR) ? 'Sin asignar' : $grupo;
+?>
+
 <style>
 @media print {
     @page { size: landscape; margin: 1cm; }
@@ -28,7 +34,7 @@
                     <select id="grado" name="grado" class="select select-bordered select-sm h-10 w-full" required>
                         <option value="" disabled <?= empty($grado) ? 'selected' : '' ?>>Selecciona grado...</option>
                         <?php for ($g = 1; $g <= 6; $g++): ?>
-                            <option value="<?= $g ?>" <?= (string)$grado === (string)$g ? 'selected' : '' ?>><?= $g ?>° Grado</option>
+                            <option value="<?= $g ?>" <?= (string) $grado === (string) $g ? 'selected' : '' ?>><?= $g ?>° Grado</option>
                         <?php endfor; ?>
                     </select>
                 </div>
@@ -39,14 +45,20 @@
                     </label>
                     <select id="grupo" name="grupo" class="select select-bordered select-sm h-10 w-full" required>
                         <option value="" disabled <?= empty($grupo) ? 'selected' : '' ?>>Selecciona grupo...</option>
-                        <?php foreach (['A', 'B', 'C', 'D'] as $grp): ?>
-                            <option value="<?= $grp ?>" <?= $grupo === $grp ? 'selected' : '' ?>>Grupo <?= $grp ?></option>
+                        <?php foreach (($gruposDisponibles ?? letras_grupo_escuela()) as $grp): ?>
+                            <?php
+                                $grpNorm = normalizar_grupo($grp);
+                                $etiqueta = ($grpNorm === GRUPO_SIN_ASIGNAR) ? 'Sin asignar' : "Grupo {$grpNorm}";
+                            ?>
+                            <option value="<?= esc($grpNorm) ?>" <?= $grupo === $grpNorm ? 'selected' : '' ?>>
+                                <?= esc($etiqueta) ?>
+                            </option>
                         <?php endforeach; ?>
                     </select>
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-sm h-10 px-6 gap-2">
-                    <svg xmlns="http://w3.org" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
                     Consultar Calificaciones
@@ -59,7 +71,7 @@
         <!-- Estado Inicial -->
         <div class="card bg-base-100 shadow-sm border border-base-200">
             <div class="card-body items-center text-center py-16">
-                <svg xmlns="http://w3.org" class="h-14 w-14 text-base-content/30 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-14 w-14 text-base-content/30 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 <h3 class="font-bold text-lg">Selecciona un Grado y Grupo</h3>
@@ -72,7 +84,10 @@
     <?php elseif (empty($alumnos)): ?>
         <!-- Sin alumnos -->
         <div class="alert alert-warning shadow-sm">
-            <span>No se encontraron alumnos inscritos activos en <strong><?= esc($grado) ?>° "<?= esc($grupo) ?>"</strong>.</span>
+            <span>
+                No se encontraron alumnos inscritos activos en
+                <strong><?= esc($grado) ?>° <?= esc($grupo === GRUPO_SIN_ASIGNAR ? 'Sin asignar' : '"' . $grupoTexto . '"') ?></strong>.
+            </span>
         </div>
 
     <?php else: ?>
@@ -83,7 +98,8 @@
                 <div>
                     <div class="flex flex-wrap items-center gap-2 mb-1">
                         <h2 class="text-lg sm:text-xl font-bold text-base-content">
-                            Concentrado Anual: <span class="text-primary"><?= esc($grado) ?>° "<?= esc($grupo) ?>"</span>
+                            Concentrado Anual:
+                            <span class="text-primary"><?= esc($grado) ?>° <?= esc($grupo === GRUPO_SIN_ASIGNAR ? 'Sin asignar' : '"' . $grupoTexto . '"') ?></span>
                         </h2>
                         <?php if (!empty($escuela->ciclo_escolar)): ?>
                             <span class="badge badge-outline font-semibold text-xs"><?= esc($escuela->ciclo_escolar) ?></span>
@@ -102,14 +118,14 @@
                 <!-- Botones Exportar e Imprimir -->
                 <div class="flex flex-wrap items-center gap-2 print:hidden">
                     <button type="button" onclick="exportarConcentradoCSV()" class="btn btn-success text-white btn-sm h-9 gap-1.5">
-                        <svg xmlns="http://w3.org" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
                         Excel (CSV)
                     </button>
 
                     <button type="button" onclick="window.print()" class="btn btn-neutral btn-sm h-9 gap-1.5">
-                        <svg xmlns="http://w3.org" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                         </svg>
                         Imprimir
@@ -148,7 +164,7 @@
                             </tr>
                         </thead>
 
-                            <tbody class="divide-y divide-base-200 text-xs">
+                        <tbody class="divide-y divide-base-200 text-xs">
                             <?php $num = 1; ?>
                             <?php foreach ($alumnos as $al): ?>
                                 <?php $nombreCompleto = trim("{$al->primer_apellido_alumno} {$al->segundo_apellido_alumno} {$al->nombre_alumno}"); ?>
@@ -227,7 +243,7 @@
         <script>
             const concentradoData = <?= json_encode($alumnos, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
             const gradoGrupo = "<?= esc($grado, 'js') ?>";
-            const grupoNombre = "<?= esc($grupo, 'js') ?>";
+            const grupoArchivo = "<?= esc(str_replace(' ', '_', $grupoTexto), 'js') ?>";
 
             function exportarConcentradoCSV() {
                 const escCsv = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
@@ -266,7 +282,7 @@
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.href = url;
-                link.setAttribute('download', `Concentrado_Calificaciones_${gradoGrupo}${grupoNombre}.csv`);
+                link.setAttribute('download', `Concentrado_Calificaciones_${gradoGrupo}${grupoArchivo}.csv`);
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
@@ -276,4 +292,3 @@
 
 </div>
 <?= $this->endSection() ?>
-

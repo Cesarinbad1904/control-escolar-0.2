@@ -2,6 +2,13 @@
 
 <?= $this->section('contenido') ?>
 
+<?php
+helper(['grupos', 'funciones']);
+$grupoSeleccionadoTexto = ($grupoSeleccionado === GRUPO_SIN_ASIGNAR)
+    ? 'Sin asignar'
+    : $grupoSeleccionado;
+?>
+
 <!-- Tarjeta de Filtros de Búsqueda -->
 <div class="card bg-base-100 shadow-sm border border-base-200 mb-6 print:hidden">
     <div class="card-body p-5">
@@ -16,39 +23,39 @@
                     <option value="" disabled <?= empty($gradoSeleccionado) ? 'selected' : '' ?>>Selecciona grado...</option>
                     <?php if (!empty($gradosDisponibles)): ?>
                         <?php foreach ($gradosDisponibles as $g): ?>
-                            <option value="<?= esc($g->grado) ?>" <?= $gradoSeleccionado === $g->grado ? 'selected' : '' ?>>
+                            <option value="<?= esc($g->grado) ?>" <?= (string) $gradoSeleccionado === (string) $g->grado ? 'selected' : '' ?>>
                                 <?= esc($g->grado) ?>° Grado
                             </option>
                         <?php endforeach; ?>
                     <?php else: ?>
                         <?php foreach (['1', '2', '3', '4', '5', '6'] as $g): ?>
-                            <option value="<?= $g ?>" <?= $gradoSeleccionado === $g ? 'selected' : '' ?>><?= $g ?>° Grado</option>
+                            <option value="<?= $g ?>" <?= (string) $gradoSeleccionado === $g ? 'selected' : '' ?>><?= $g ?>° Grado</option>
                         <?php endforeach; ?>
                     <?php endif; ?>
                 </select>
             </div>
 
-            <!-- Selector de Grupo -->
+            <!-- Selector de Grupo (según tope por escuela) -->
             <div class="form-control w-full sm:w-48">
                 <label class="label py-1"><span class="label-text text-xs font-semibold">Grupo</span></label>
                 <select name="grupo" class="select select-bordered select-sm" required>
                     <option value="" disabled <?= empty($grupoSeleccionado) ? 'selected' : '' ?>>Selecciona grupo...</option>
-                    <?php if (!empty($gruposDisponibles)): ?>
-                        <?php foreach ($gruposDisponibles as $grp): ?>
-                            <option value="<?= esc($grp->grupo) ?>" <?= $grupoSeleccionado === $grp->grupo ? 'selected' : '' ?>>
-                                Grupo <?= esc($grp->grupo) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    <?php else: ?>
-                        <option value="A">Grupo A</option>
-                    <?php endif; ?>
+                    <?php foreach (($gruposDisponibles ?? letras_grupo_escuela()) as $grp): ?>
+                        <?php
+                            $grpNorm  = normalizar_grupo($grp);
+                            $etiqueta = ($grpNorm === GRUPO_SIN_ASIGNAR) ? 'Sin asignar' : "Grupo {$grpNorm}";
+                        ?>
+                        <option value="<?= esc($grpNorm) ?>" <?= $grupoSeleccionado === $grpNorm ? 'selected' : '' ?>>
+                            <?= esc($etiqueta) ?>
+                        </option>
+                    <?php endforeach; ?>
                 </select>
             </div>
 
             <!-- Botones -->
             <div class="flex gap-2">
                 <button type="submit" class="btn btn-primary btn-sm gap-2">
-                    <svg xmlns="http://w3.org" viewBox="0 0 16 16" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M9.965 11.026a5 5 0 1 1 1.06-1.06l2.755 2.754a.75.75 0 1 1-1.06 1.06l-2.755-2.754ZM10.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z" clip-rule="evenodd" /></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M9.965 11.026a5 5 0 1 1 1.06-1.06l2.755 2.754a.75.75 0 1 1-1.06 1.06l-2.755-2.754ZM10.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z" clip-rule="evenodd" /></svg>
                     Consultar Grupo
                 </button>
 
@@ -69,7 +76,7 @@
         <div class="card-body p-4 sm:p-5 flex flex-col sm:flex-row justify-between sm:items-center gap-3">
             <div>
                 <h3 class="font-bold text-base text-base-content">
-                    Lista Oficial: <span class="text-primary"><?= esc($gradoSeleccionado) ?>° Grado · Grupo "<?= esc($grupoSeleccionado) ?>"</span>
+                    Lista Oficial: <span class="text-primary"><?= esc($gradoSeleccionado) ?>° Grado · <?= esc($grupoSeleccionado === GRUPO_SIN_ASIGNAR ? 'Sin asignar' : 'Grupo "' . $grupoSeleccionadoTexto . '"') ?></span>
                 </h3>
                 <p class="text-xs text-base-content/60">Alumnos vigentes ordenados alfabéticamente por apellido</p>
             </div>
@@ -95,7 +102,6 @@
                             <th class="text-center">Sexo</th>
                             <th class="text-center">Edad</th>
                             <th class="text-center print:hidden">Expediente</th>
-                            <!-- Espacio preparado para futuras columnas de documentos -->
                             <th class="text-center print:hidden">Ficha de inscripción</th>
                             <th class="text-center print:hidden">Historial Médico</th>
                             <th class="text-center print:hidden">Hermanos</th>
@@ -108,15 +114,12 @@
                                 <?php
                                     // Formato oficial de lista escolar: Primer Apellido Segundo Apellido, Nombre
                                     $nombreLista = "{$alumno->primer_apellido_alumno} {$alumno->segundo_apellido_alumno}, {$alumno->nombre_alumno}";
-                                    
-                                  // Calcular edad del alumno
-                                    helper('funciones');
-                                   
+
+                                    // Calcular edad del alumno
                                     $datos_curp_alumno = datosCurp($alumno->curp);
                                     $fecha_nac_alumno  = $datos_curp_alumno['fecha_nacimiento'];
-                                    $fecha_comparacion = $escuela->fecha_referencia;
+                                    $fecha_comparacion = $escuela->fecha_referencia ?? date('Y-09-01');
                                     $edad_alumno       = calculaEdad($fecha_nac_alumno, $fecha_comparacion);
-                                    
                                 ?>
                                 <tr class="hover">
                                     <td class="text-center font-bold text-base-content/70 tabular-nums"><?= $numLista++ ?></td>
@@ -130,7 +133,7 @@
                                         <?php endif; ?>
                                     </td>
 
-                                    <td class="font-mono text-center text-xs"><?= $edad_alumno['anios'] ?></td>
+                                    <td class="font-mono text-center text-xs"><?= esc($edad_alumno['anios']) ?></td>
 
                                     <!-- Enlace al Expediente Completo -->
                                     <td class="text-center print:hidden">
@@ -143,8 +146,8 @@
                                     <!-- Columna Ficha de inscripción -->
                                     <td class="text-center print:hidden">
                                         <a href="<?= site_url('pdf/ficha_inscripcion/' . $alumno->curp) ?>"
-                                        class="btn btn-xs btn-outline btn-success gap-1"
-                                        title="Descargar Ficha de Inscripción en PDF">
+                                           class="btn btn-xs btn-outline btn-success gap-1"
+                                           title="Descargar Ficha de Inscripción en PDF">
                                             📄 Ficha de Inscripción
                                         </a>
                                     </td>
@@ -152,14 +155,13 @@
                                     <!-- Nueva Columna: Historial Médico PDF -->
                                     <td class="text-center print:hidden">
                                         <a href="<?= site_url('pdf/historial_medico/' . $alumno->curp) ?>"
-                                        class="btn btn-xs btn-outline btn-error gap-1"
-                                        title="Descargar Historial Médico en PDF">
+                                           class="btn btn-xs btn-outline btn-error gap-1"
+                                           title="Descargar Historial Médico en PDF">
                                             🩺 H. Médico
                                         </a>
                                     </td>
 
-
-<!-- Nueva Columna: Hermanos por Tutor Principal -->
+                                    <!-- Nueva Columna: Hermanos por Tutor Principal -->
                                     <td class="text-center print:hidden">
                                         <?php $totalHermanos = count($alumno->hermanos ?? []); ?>
                                         <?php if ($totalHermanos > 0): ?>
@@ -180,7 +182,7 @@
                         <?php else: ?>
                             <tr>
                                 <td colspan="9" class="text-center py-8 text-base-content/60">
-                                    No hay alumnos activos inscritos en <strong><?= esc($gradoSeleccionado) ?>° <?= esc($grupoSeleccionado) ?></strong>.
+                                    No hay alumnos activos inscritos en <strong><?= esc($gradoSeleccionado) ?>° <?= esc($grupoSeleccionadoTexto) ?></strong>.
                                 </td>
                             </tr>
                         <?php endif; ?>
@@ -258,11 +260,14 @@ function abrirModalHermanos(btn) {
     tbody.innerHTML = '';
 
     hermanos.forEach(h => {
+        const grupoLabel = (!h.grupo || String(h.grupo).toLowerCase() === 'sin asignar')
+            ? 'Sin asignar'
+            : h.grupo;
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td class="font-semibold">${h.nombre}</td>
             <td class="text-center"><span class="badge badge-ghost badge-sm font-bold">${h.grado}°</span></td>
-            <td class="text-center"><span class="badge badge-info badge-outline badge-sm font-bold">${h.grupo}</span></td>
+            <td class="text-center"><span class="badge badge-info badge-outline badge-sm font-bold">${grupoLabel}</span></td>
         `;
         tbody.appendChild(tr);
     });
@@ -271,6 +276,3 @@ function abrirModalHermanos(btn) {
 }
 </script>
 <?= $this->endSection() ?>
-
-
- 
