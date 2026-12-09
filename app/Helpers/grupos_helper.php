@@ -2,7 +2,7 @@
 
 if (! defined('GRUPO_LETRA_MAXIMA_ESCUELA')) {
     // Límite por escuela (ej. 'C', 'D', 'F'). No importa el grado.
-    define('GRUPO_LETRA_MAXIMA_ESCUELA', 'C');
+    define('GRUPO_LETRA_MAXIMA_ESCUELA', 'F');
 }
 
 if (! defined('GRUPO_SIN_ASIGNAR')) {

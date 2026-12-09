@@ -78,7 +78,7 @@ public function generar()
     $nombreArchivo = 'qr_fi_' . $alumno->id_alumno . '_' . uniqid() . '.png';
     $rutaGuardado  = FCPATH . 'uploads/qr/' . $nombreArchivo;
 
-    \QRcode::png($datosAlumno, $rutaGuardado, QR_ECLEVEL_L, 4, 2);
+    \QRcode::png($datosAlumno, $rutaGuardado, QR_ECLEVEL_L, 3, 2);
 
     $imagenBase64 = 'data:image/png;base64,' . base64_encode(file_get_contents($rutaGuardado));
 

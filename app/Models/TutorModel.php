@@ -102,10 +102,10 @@ class TutorModel extends Model
            ];
 
         foreach ($camposAFormatear as $campo) {
-            if (isset($data['data'][$campo])) {
-                $data['data'][$campo] = strtoupper(trim($data['data'][$campo]));
-            }
-        }
+    if (isset($data['data'][$campo])) {
+        $data['data'][$campo] = mb_strtoupper(trim((string) $data['data'][$campo]), 'UTF-8');
+    }
+}
 
         // Para cualquier otro campo permitido, aplicar trim general (opcional)
         foreach ($data['data'] as $key => $value) {

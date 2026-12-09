@@ -44,7 +44,7 @@ class AlumnosBaseSeeder extends Seeder
             $nombreCompleto = $faker->firstName($generoFaker) . ' ' . $faker->lastName() . ' ' . $faker->lastName();
 
             $data = [
-                'nombre'     => mb_substr($nombreCompleto, 0, 50),
+                'nombre'     => strtoupper(mb_substr($nombreCompleto, 0, 50)),
                 'curp'       => $curp,
                 'grado'      => (string) $faker->numberBetween(1, 6),
                 'grupo'      => $faker->randomElement($grupos),
